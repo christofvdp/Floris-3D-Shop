@@ -1,66 +1,168 @@
 {
   "producten": [
     {
-      "id": "octo",
-      "naam": "Octo de octopus",
-      "beschrijving": "Een vrolijke octopus voor op je bureau of boekenplank. Acht tentakels, nul zorgen.",
-      "formaat": "± 7 cm hoog",
-      "prijs": 6,
+      "id": "zwaard",
+      "naam": "Draaizwaard",
+      "beschrijving": "Lang, gedraaid en gevaarlijk… voor pluisjes.",
+      "formaat": "",
+      "prijs": null,
       "zichtbaar": true,
-      "foto": "img/producten/octo.webp",
-      "masker": "img/producten/octo-zones.png",
+      "kleurkeuze": true,
+      "link": "",
+      "opmerking": "",
+      "foto": "img/producten/zwaard.webp",
+      "masker": "img/producten/zwaard-zones.png",
       "zones": [
-        { "id": 1, "naam": "Lichaam", "fotokleur": "roze", "schaduw": 1 },
-        { "id": 2, "naam": "Ogen", "fotokleur": "wit", "schaduw": 1 },
-        { "id": 3, "naam": "Pupillen", "fotokleur": "zwart", "schaduw": 1 }
+        {
+          "id": 1,
+          "naam": "Zwaard",
+          "fotokleur": "blauw",
+          "schaduw": 1
+        }
       ]
     },
     {
-      "id": "raket",
-      "naam": "Raket Rakker",
-      "beschrijving": "Klaar voor lancering! Een stoere raket die rechtop staat op zijn eigen vinnen.",
-      "formaat": "± 10 cm hoog",
-      "prijs": 8,
+      "id": "tissue",
+      "naam": "Tissuebox speaker",
+      "beschrijving": "Ziet eruit als een speaker. Speelt alleen snottebellen.",
+      "formaat": "",
+      "prijs": null,
       "zichtbaar": true,
-      "foto": "img/producten/raket.webp",
-      "masker": "img/producten/raket-zones.png",
+      "kleurkeuze": true,
+      "link": "",
+      "opmerking": "",
+      "foto": "img/producten/tissue.webp",
+      "masker": "img/producten/tissue-zones.png",
       "zones": [
-        { "id": 1, "naam": "Romp", "fotokleur": "wit", "schaduw": 1 },
-        { "id": 2, "naam": "Neus", "fotokleur": "rood", "schaduw": 1 },
-        { "id": 3, "naam": "Vinnen", "fotokleur": "blauw", "schaduw": 1 },
-        { "id": 4, "naam": "Venster", "fotokleur": "turquoise", "schaduw": 1 }
+        {
+          "id": 1,
+          "naam": "Kast",
+          "fotokleur": "zwart",
+          "schaduw": 1
+        },
+        {
+          "id": 2,
+          "naam": "Logo & lijn",
+          "fotokleur": "goud",
+          "schaduw": 1
+        }
       ]
     },
     {
-      "id": "robot",
-      "naam": "Robbie de robot",
-      "beschrijving": "Een kleine robotvriend met een antenne die altijd ontvangst heeft. Batterijen niet nodig.",
-      "formaat": "± 9 cm hoog",
-      "prijs": 7,
+      "id": "camera",
+      "naam": "Fidget-camera",
+      "beschrijving": "Knoppen, wieltjes, veertjes. Friemelen zonder foto's.",
+      "formaat": "",
+      "prijs": null,
       "zichtbaar": true,
-      "foto": "img/producten/robot.webp",
-      "masker": "img/producten/robot-zones.png",
+      "kleurkeuze": true,
+      "link": "",
+      "opmerking": "",
+      "foto": "img/producten/camera.webp",
+      "masker": "img/producten/camera-zones.png",
       "zones": [
-        { "id": 1, "naam": "Lijf", "fotokleur": "grijs", "schaduw": 1 },
-        { "id": 2, "naam": "Hoofd", "fotokleur": "zilver", "schaduw": 1 },
-        { "id": 3, "naam": "Armen & benen", "fotokleur": "oranje", "schaduw": 1 },
-        { "id": 4, "naam": "Ogen", "fotokleur": "geel", "schaduw": 1 },
-        { "id": 5, "naam": "Antenne", "fotokleur": "rood", "schaduw": 1 }
+        {
+          "id": 1,
+          "naam": "Behuizing",
+          "fotokleur": "blauw",
+          "schaduw": 1
+        },
+        {
+          "id": 2,
+          "naam": "Mechaniek",
+          "fotokleur": "goud",
+          "schaduw": 1
+        }
       ]
     },
     {
-      "id": "paddo",
-      "naam": "Paddo de paddenstoel",
-      "beschrijving": "Een sprookjesachtige paddenstoel die elk plekje gezelliger maakt.",
-      "formaat": "± 6 cm hoog",
-      "prijs": 5,
+      "id": "gsm",
+      "naam": "Gsm-houder",
+      "beschrijving": "Je gsm rechtop. Jij mag blijven liggen.",
+      "formaat": "",
+      "prijs": null,
       "zichtbaar": true,
-      "foto": "img/producten/paddo.webp",
-      "masker": "img/producten/paddo-zones.png",
+      "kleurkeuze": true,
+      "link": "",
+      "opmerking": "",
+      "foto": "img/producten/gsm.webp",
+      "masker": "img/producten/gsm-zones.png",
       "zones": [
-        { "id": 1, "naam": "Hoed", "fotokleur": "rood", "schaduw": 1 },
-        { "id": 2, "naam": "Stippen", "fotokleur": "wit", "schaduw": 1 },
-        { "id": 3, "naam": "Steel", "fotokleur": "beige", "schaduw": 1 }
+        {
+          "id": 1,
+          "naam": "Houder",
+          "fotokleur": "jadewit",
+          "schaduw": 1
+        }
+      ]
+    },
+    {
+      "id": "moto",
+      "naam": "Racer op standaard",
+      "beschrijving": "Knie aan de grond, altijd in de bocht.",
+      "formaat": "",
+      "prijs": null,
+      "zichtbaar": true,
+      "kleurkeuze": true,
+      "link": "",
+      "opmerking": "",
+      "foto": "img/producten/moto.webp",
+      "masker": "img/producten/moto-zones.png",
+      "zones": [
+        {
+          "id": 1,
+          "naam": "Racer",
+          "fotokleur": "zilver",
+          "schaduw": 1
+        }
+      ]
+    },
+    {
+      "id": "skull",
+      "naam": "Schedel",
+      "beschrijving": "Staart je hele dag aan. Zegt niks.",
+      "formaat": "",
+      "prijs": null,
+      "zichtbaar": true,
+      "kleurkeuze": true,
+      "link": "",
+      "opmerking": "",
+      "foto": "img/producten/skull.webp",
+      "masker": "img/producten/skull-zones.png",
+      "zones": [
+        {
+          "id": 1,
+          "naam": "Schedel",
+          "fotokleur": "zwart",
+          "schaduw": 1
+        }
+      ]
+    },
+    {
+      "id": "aansteker",
+      "naam": "Aansteker in pistoolvorm",
+      "beschrijving": "Klik en… vuur. Het kleine soort.",
+      "formaat": "",
+      "prijs": null,
+      "zichtbaar": true,
+      "kleurkeuze": true,
+      "link": "",
+      "opmerking": "",
+      "foto": "img/producten/aansteker.webp",
+      "masker": "img/producten/aansteker-zones.png",
+      "zones": [
+        {
+          "id": 1,
+          "naam": "Body",
+          "fotokleur": "zwart",
+          "schaduw": 1
+        },
+        {
+          "id": 2,
+          "naam": "Trekker",
+          "fotokleur": "jadewit",
+          "schaduw": 1
+        }
       ]
     }
   ]

@@ -415,3 +415,9 @@ input[type=range] { width: 100%; accent-color: var(--pink); }
   .ed-left > .ed-stage:not(.empty) { position: sticky; top: 72px; z-index: 6; }
   .ed-stage canvas { max-height: 40vh; width: auto; max-width: 100%; margin-inline: auto; }
 }
+
+/* Prijs op aanvraag, opmerking en Bambu Lab-link */
+.price-tag.ask { font-size: 13px; }
+.pdp-price.ask { font-size: 20px; }
+.pdp-note { background: var(--card, #fff); border: var(--line); border-radius: 14px; padding: 10px 14px; white-space: pre-wrap; margin: 0 0 12px; }
+.pdp-link { font-weight: 700; }

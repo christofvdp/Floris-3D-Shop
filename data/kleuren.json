@@ -1,25 +1,81 @@
 {
   "kleuren": [
-    { "id": "wit", "naam": "Wit", "hex": "#F4F4F1", "type": "mat", "voorraad": true },
-    { "id": "zwart", "naam": "Zwart", "hex": "#232326", "type": "mat", "voorraad": true },
-    { "id": "grijs", "naam": "Grijs", "hex": "#8C9096", "type": "mat", "voorraad": true },
-    { "id": "rood", "naam": "Rood", "hex": "#E0262E", "type": "mat", "voorraad": true },
-    { "id": "oranje", "naam": "Oranje", "hex": "#FF7A1A", "type": "mat", "voorraad": true },
-    { "id": "geel", "naam": "Geel", "hex": "#FFD21F", "type": "mat", "voorraad": true },
-    { "id": "limoen", "naam": "Limoen", "hex": "#A6E22E", "type": "mat", "voorraad": true },
-    { "id": "groen", "naam": "Groen", "hex": "#1FA34A", "type": "mat", "voorraad": true },
-    { "id": "turquoise", "naam": "Turquoise", "hex": "#19C3B9", "type": "mat", "voorraad": true },
-    { "id": "lichtblauw", "naam": "Lichtblauw", "hex": "#7CC7FF", "type": "mat", "voorraad": true },
-    { "id": "blauw", "naam": "Blauw", "hex": "#2F6BFF", "type": "mat", "voorraad": true },
-    { "id": "donkerblauw", "naam": "Donkerblauw", "hex": "#1C2A6B", "type": "mat", "voorraad": true },
-    { "id": "paars", "naam": "Paars", "hex": "#7B3FE4", "type": "mat", "voorraad": true },
-    { "id": "lila", "naam": "Lila", "hex": "#C8A6FF", "type": "mat", "voorraad": false },
-    { "id": "roze", "naam": "Roze", "hex": "#FF6FB5", "type": "mat", "voorraad": true },
-    { "id": "bruin", "naam": "Bruin", "hex": "#7A4A2A", "type": "mat", "voorraad": true },
-    { "id": "beige", "naam": "Beige", "hex": "#E9D3AE", "type": "mat", "voorraad": true },
-    { "id": "zilver", "naam": "Zilver", "hex": "#C3C8CF", "type": "silk", "voorraad": true },
-    { "id": "goud", "naam": "Goud", "hex": "#D9A93A", "type": "silk", "voorraad": false },
-    { "id": "glitter-paars", "naam": "Glitterpaars", "hex": "#6B3FA0", "type": "glitter", "voorraad": true },
-    { "id": "glow", "naam": "Glow-in-the-dark", "hex": "#D8F5C4", "type": "glow", "voorraad": true }
+    {
+      "id": "zwart",
+      "naam": "Zwart",
+      "hex": "#000000",
+      "type": "mat",
+      "voorraad": true
+    },
+    {
+      "id": "goud",
+      "naam": "Goud",
+      "hex": "#E4BD68",
+      "type": "mat",
+      "voorraad": true
+    },
+    {
+      "id": "brons",
+      "naam": "Brons",
+      "hex": "#847D48",
+      "type": "mat",
+      "voorraad": true
+    },
+    {
+      "id": "indigopaars",
+      "naam": "Indigopaars",
+      "hex": "#482960",
+      "type": "mat",
+      "voorraad": true
+    },
+    {
+      "id": "pompoenoranje",
+      "naam": "Pompoenoranje",
+      "hex": "#FF9016",
+      "type": "mat",
+      "voorraad": true
+    },
+    {
+      "id": "jadewit",
+      "naam": "Jadewit",
+      "hex": "#FFFFFF",
+      "type": "mat",
+      "voorraad": true
+    },
+    {
+      "id": "bamboegroen",
+      "naam": "Bamboegroen",
+      "hex": "#00AE42",
+      "type": "mat",
+      "voorraad": true
+    },
+    {
+      "id": "kastanjerood",
+      "naam": "Kastanjerood",
+      "hex": "#9D2235",
+      "type": "mat",
+      "voorraad": true
+    },
+    {
+      "id": "zilver",
+      "naam": "Zilver",
+      "hex": "#A6A9AA",
+      "type": "mat",
+      "voorraad": true
+    },
+    {
+      "id": "blauw",
+      "naam": "Blauw",
+      "hex": "#0A2989",
+      "type": "mat",
+      "voorraad": true
+    },
+    {
+      "id": "cyaan",
+      "naam": "Cyaan",
+      "hex": "#0086D6",
+      "type": "mat",
+      "voorraad": true
+    }
   ]
 }

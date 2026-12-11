@@ -249,7 +249,7 @@ function tabPrints() {
     ${A.producten.map((p, i) => `
     <li class="adm-prod ${p.zichtbaar === false ? 'is-out' : ''}" data-i="${i}">
       <img data-thumb="${esc(p.foto)}" alt="" width="80" height="80">
-      <div class="adm-prod-info"><b>${esc(p.naam)}</b><span class="muted">${C.euro(p.prijs)} · ${p.zones.length} zones</span></div>
+      <div class="adm-prod-info"><b>${esc(p.naam)}</b><span class="muted">${p.prijs > 0 ? C.euro(p.prijs) : 'prijs op aanvraag'} · ${p.kleurkeuze === false ? 'kleur vast' : p.zones.length + ' zones'}</span></div>
       <label class="switch"><input type="checkbox" data-f="zichtbaar" ${p.zichtbaar !== false ? 'checked' : ''}><span class="slider" aria-hidden="true"></span><span class="switch-l">${p.zichtbaar !== false ? 'Zichtbaar' : 'Verborgen'}</span></label>
       <div class="adm-prod-btns">
         <button class="iconbtn" data-act="up" type="button" aria-label="Naar boven" ${i === 0 ? 'disabled' : ''}>↑</button>
@@ -416,7 +416,7 @@ async function openEditor(p) {
   ED = {
     isNew: !p,
     orig: p,
-    d: p ? clone(p) : { id: '', naam: '', beschrijving: '', formaat: '', prijs: 5, zichtbaar: true, foto: '', masker: '', zones: [] },
+    d: p ? clone(p) : { id: '', naam: '', beschrijving: '', formaat: '', prijs: null, zichtbaar: true, kleurkeuze: true, link: '', opmerking: '', foto: '', masker: '', zones: [] },
     w: 0, h: 0, photo: null, photoURL: null, labels: null, photoChanged: false, maskChanged: false,
     view: 'zones', brush: 1, size: 18, undo: [], bgTol: 12, mergeTol: 12, preview: null,
   };
@@ -480,9 +480,12 @@ function drawEditor() {
           <div class="field"><label for="e-naam">Naam</label><input id="e-naam" data-d="naam" value="${esc(d.naam)}" maxlength="60"></div>
           <div class="field"><label for="e-besch">Korte beschrijving</label><textarea id="e-besch" data-d="beschrijving" maxlength="300">${esc(d.beschrijving)}</textarea></div>
           <div class="ed-row2">
-            <div class="field"><label for="e-prijs">Prijs (€)</label><input id="e-prijs" type="number" min="0" step="0.5" data-d="prijs" value="${d.prijs}"></div>
+            <div class="field"><label for="e-prijs">Prijs (€) <span class="hint">leeg = op aanvraag</span></label><input id="e-prijs" type="number" min="0" step="0.5" data-d="prijs" value="${d.prijs > 0 ? d.prijs : ''}"></div>
             <div class="field"><label for="e-form">Formaat <span class="hint">bv. ± 7 cm hoog</span></label><input id="e-form" data-d="formaat" value="${esc(d.formaat || '')}" maxlength="40"></div>
           </div>
+          <div class="field"><label for="e-link">Link naar het model op Bambu Lab <span class="hint">niet verplicht</span></label><input id="e-link" type="url" data-d="link" value="${esc(d.link || '')}" placeholder="https://makerworld.com/…" maxlength="300"></div>
+          <div class="field"><label for="e-opm">Opmerking voor de koper <span class="hint">staat op de productpagina</span></label><textarea id="e-opm" data-d="opmerking" maxlength="600" placeholder="Bv. ongeveer 70 cm lang. Geen speelgoed voor kleine kinderen.">${esc(d.opmerking || '')}</textarea></div>
+          <label class="check"><input type="checkbox" data-d="kleurkeuze" ${d.kleurkeuze !== false ? 'checked' : ''}> Koper mag zelf de kleuren kiezen</label>
           <label class="check"><input type="checkbox" data-d="zichtbaar" ${d.zichtbaar !== false ? 'checked' : ''}> Zichtbaar in de shop</label>
         </div>
         ${has ? `
@@ -595,7 +598,7 @@ function bindPainting() {
 function edInput(e) {
   const el = e.target;
   if (el.dataset.d) {
-    ED.d[el.dataset.d] = el.type === 'checkbox' ? el.checked : el.type === 'number' ? Number(el.value) : el.value;
+    ED.d[el.dataset.d] = el.type === 'checkbox' ? el.checked : el.type === 'number' ? (el.value.trim() === '' ? null : Number(el.value)) : el.value;
   }
   const zEl = el.closest('.ed-zone');
   if (zEl && el.dataset.zf === 'naam') ED.d.zones.find((z) => z.id === Number(zEl.dataset.z)).naam = el.value;
@@ -607,7 +610,7 @@ function edInput(e) {
 
 async function edChange(e) {
   const el = e.target;
-  if (el.dataset.d === 'zichtbaar') ED.d.zichtbaar = el.checked;
+  if (el.dataset.d === 'zichtbaar' || el.dataset.d === 'kleurkeuze') ED.d[el.dataset.d] = el.checked;
   if (el.dataset.ed === 'file' && el.files[0]) return newPhoto(el.files[0]);
   const zEl = el.closest('.ed-zone');
   if (!zEl) return;
@@ -703,7 +706,10 @@ function finishEditor() {
   const d = ED.d, err = $('[data-ederr]');
   const problems = [];
   if (!d.naam.trim()) problems.push('Geef de print een naam.');
-  if (!(d.prijs > 0)) problems.push('Vul een prijs in.');
+  if (d.prijs != null && !(d.prijs >= 0)) problems.push('Vul een geldige prijs in, of laat het vak leeg voor "op aanvraag".');
+  d.link = (d.link || '').trim();
+  if (d.link && !/^https:\/\/\S+$/.test(d.link)) problems.push('De Bambu Lab-link moet met https:// beginnen.');
+  d.opmerking = (d.opmerking || '').trim();
   if (!ED.photo) problems.push('Kies een foto.');
   const counts = ED.photo ? zoneCounts() : [];
   if (ED.photo && !d.zones.some((z) => counts[z.id] > 0)) problems.push('Er moet minstens één kleurzone zijn.');
@@ -712,7 +718,7 @@ function finishEditor() {
   if (d.zones.some((z) => !z.naam.trim())) problems.push('Geef elke zone een naam.');
   if (problems.length) { err.textContent = problems.join(' '); err.hidden = false; return; }
 
-  d.naam = d.naam.trim(); d.prijs = Math.round(d.prijs * 100) / 100;
+  d.naam = d.naam.trim(); d.prijs = d.prijs > 0 ? Math.round(d.prijs * 100) / 100 : null;
   if (ED.isNew) d.id = uniqueId(d.naam, A.producten.map((p) => p.id));
   const stamp = Date.now().toString(36);
   if (ED.photoChanged) {

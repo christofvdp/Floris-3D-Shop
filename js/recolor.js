@@ -106,8 +106,11 @@ export class Recolorer {
       const c = choices[z];
       if (!z || !c || c.keep) { cfg[z] = null; continue; }
       const type = c.type || 'mat';
+      // heel donkere kleuren (bv. #000000) iets optillen, anders verdwijnt alle reliëf
+      const dark = (0.299 * c.rgb[0] + 0.587 * c.rgb[1] + 0.114 * c.rgb[2]) < 40;
+      const lift = (v) => (dark ? 26 + v * 0.9 : v);
       cfg[z] = {
-        r: c.rgb[0], g: c.rgb[1], b: c.rgb[2],
+        r: lift(c.rgb[0]), g: lift(c.rgb[1]), b: lift(c.rgb[2]),
         ref: this.ref[z],
         k: (c.schaduw ?? 1) * (type === 'silk' ? 1.25 : 1),
         spec: type === 'silk' ? 1.6 : 1,
