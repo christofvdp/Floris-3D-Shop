@@ -42,6 +42,10 @@ function applySettings() {
   }
 }
 
+export const hasPrice = (p) => typeof p.prijs === 'number' && p.prijs > 0;
+const priceText = (p) => (hasPrice(p) ? euro(p.prijs) : 'Prijs op aanvraag');
+const colorOn = (p) => p.kleurkeuze !== false;
+const okLink = (u) => typeof u === 'string' && /^https:\/\/\S+$/.test(u.trim());
 const inStock = () => S.kleuren.filter((k) => k.voorraad);
 const visibleProducts = () => S.producten.filter((p) => p.zichtbaar !== false);
 const productById = (id) => S.producten.find((p) => p.id === id);
@@ -57,7 +61,7 @@ function defaultSelection(p) {
   const sel = {};
   for (const z of p.zones) {
     const own = S.byColor[z.fotokleur];
-    sel[z.id] = own && own.voorraad ? own.id : stock[0]?.id;
+    sel[z.id] = !colorOn(p) || (own && own.voorraad) ? z.fotokleur : stock[0]?.id;
   }
   return sel;
 }
@@ -89,6 +93,7 @@ function updateBadge(pop = false) {
 function checkItem(item) {
   const p = productById(item.productId);
   if (!p || p.zichtbaar === false) return { p, ok: false, gone: true, msg: 'Deze print is niet meer beschikbaar.' };
+  if (!colorOn(p)) return { p, ok: true, msg: '' };
   const problems = [];
   for (const z of p.zones) {
     const k = S.byColor[item.kleuren[z.id]];
@@ -174,12 +179,12 @@ function cardHTML(p, idx) {
   const dots = p.zones.slice(0, 6).map((z) => `<i style="--c:${esc(S.byColor[z.fotokleur]?.hex || '#ccc')}"></i>`).join('');
   const n = p.zones.length;
   return `<a class="card" href="#/p/${encodeURIComponent(p.id)}" style="--tile:${TILES[idx % TILES.length]};animation-delay:${Math.min(idx, 8) * 60}ms">
-    <span class="price-tag">${euro(p.prijs)}</span>
+    <span class="price-tag ${hasPrice(p) ? '' : 'ask'}">${priceText(p)}</span>
     <div class="card-img"><img src="${esc(p.foto)}" alt="${esc(p.naam)}" loading="lazy" width="600" height="600"></div>
     <div class="card-body">
       <h3 class="card-title">${esc(p.naam)}</h3>
-      <div class="card-meta"><span class="dots" aria-hidden="true">${dots}</span> ${n} ${n === 1 ? 'onderdeel' : 'onderdelen'} om in te kleuren</div>
-      <span class="card-cta">Kies je kleuren</span>
+      <div class="card-meta"><span class="dots" aria-hidden="true">${dots}</span> ${colorOn(p) ? `${n} ${n === 1 ? 'onderdeel' : 'onderdelen'} om in te kleuren` : 'in de kleuren van de foto'}</div>
+      <span class="card-cta">${colorOn(p) ? 'Kies je kleuren' : 'Bekijk'}</span>
     </div>
   </a>`;
 }
@@ -199,7 +204,8 @@ async function viewProduct(id, itemKey) {
   if (editing) for (const z of p.zones) { const k = S.byColor[editing.kleuren[z.id]]; if (k && k.voorraad) sel[z.id] = k.id; }
   let qty = editing ? editing.aantal : 1;
   const idx = visibleProducts().indexOf(p);
-  const available = stock.length > 0;
+  const kiezen = colorOn(p);
+  const available = !kiezen || stock.length > 0;
 
   app.innerHTML = `
     <div class="wrap">
@@ -208,23 +214,26 @@ async function viewProduct(id, itemKey) {
         <div class="stage-wrap">
           <div class="stage" style="--tile:${TILES[Math.max(0, idx) % TILES.length]}">
             <canvas aria-label="Voorbeeld van ${esc(p.naam)} in jouw kleuren" role="img"></canvas>
-            <div class="stage-tools">
+            <div class="stage-tools" ${kiezen ? '' : 'hidden'}>
               <button class="btn small alt" data-act="reset" type="button">↺ Origineel</button>
               <button class="btn small yellow" data-act="random" type="button">🎲 Verras me</button>
             </div>
           </div>
-          <p class="stage-hint">Tik op een onderdeel van de print om het te kiezen. Het voorbeeld is een computerbeeld; echte kleuren kunnen een tikje afwijken.</p>
+          <p class="stage-hint" ${kiezen ? '' : 'hidden'}>Tik op een onderdeel van de print om het te kiezen. Het voorbeeld is een computerbeeld; echte kleuren kunnen een tikje afwijken.</p>
         </div>
         <div class="pdp-info">
           <h1>${esc(p.naam)}</h1>
-          <div class="pdp-price">${euro(p.prijs)}</div>
+          <div class="pdp-price ${hasPrice(p) ? '' : 'ask'}">${priceText(p)}</div>
           <p class="pdp-desc">${esc(p.beschrijving)}</p>
+          ${p.opmerking?.trim() ? `<p class="pdp-note">${esc(p.opmerking.trim())}</p>` : ''}
+          ${okLink(p.link) ? `<p><a class="pdp-link" href="${esc(p.link.trim())}" target="_blank" rel="noopener">Bekijk het model op Bambu Lab ↗</a></p>` : ''}
           <div class="chips">
             ${p.formaat ? `<span class="chip">📏 ${esc(p.formaat)}</span>` : ''}
-            <span class="chip">🎨 ${p.zones.length} ${p.zones.length === 1 ? 'onderdeel' : 'onderdelen'} in te kleuren</span>
+            <span class="chip">🎨 ${kiezen ? `${p.zones.length} ${p.zones.length === 1 ? 'onderdeel' : 'onderdelen'} in te kleuren` : 'kleuren zoals op de foto'}</span>
             <span class="chip">⏱️ klaar binnen ±${dagen()} dagen</span>
           </div>
-          ${available ? p.zones.map((z) => zoneHTML(z, stock)).join('') + `<p class="sw-tip">Je ziet alleen kleuren die nu op voorraad zijn.</p>`
+          ${!kiezen ? `<p class="sw-tip">Deze print maakt Floris in de kleuren die je op de foto ziet.</p>`
+            : available ? p.zones.map((z) => zoneHTML(z, stock)).join('') + `<p class="sw-tip">Je ziet alleen kleuren die nu op voorraad zijn.</p>`
             : `<div class="warn">Er zijn momenteel geen kleuren op voorraad. Kom binnenkort terug!</div>`}
           <div class="buybox">
             <div class="buyrow">
@@ -351,7 +360,8 @@ function viewCart() {
     return;
   }
   const rows = cart.items.map((it) => ({ it, ...checkItem(it) }));
-  const total = rows.reduce((a, r) => a + (r.p && !r.gone ? r.p.prijs * r.it.aantal : 0), 0);
+  const total = rows.reduce((a, r) => a + (r.p && !r.gone && hasPrice(r.p) ? r.p.prijs * r.it.aantal : 0), 0);
+  const askSome = rows.some((r) => r.p && !r.gone && !hasPrice(r.p));
   const allOk = rows.every((r) => r.ok);
 
   app.innerHTML = `
@@ -361,7 +371,7 @@ function viewCart() {
       <div class="cart-layout">
         <div>
           <ul class="cart-list">${rows.map(cartRowHTML).join('')}</ul>
-          <div class="total"><span>Totaal</span><span data-total>${euro(total)}</span></div>
+          <div class="total"><span>Totaal</span><span data-total>${askSome && !total ? 'Prijs op aanvraag' : euro(total) + (askSome ? ' + prijs op aanvraag' : '')}</span></div>
           <p class="muted" style="margin:0 4px">Alles inbegrepen. Je betaalt pas bij de overhandiging.</p>
         </div>
         <form class="panel" novalidate>
@@ -403,7 +413,7 @@ function viewCart() {
 
 function cartRowHTML({ it, p, ok, gone, msg }, i) {
   if (gone) return `<li class="ci" data-key="${it.key}"><div class="ph"></div><div><h3>Verdwenen print</h3><p class="warn">${esc(msg)}</p><div class="ci-actions"><button class="linkbtn" data-ci="del" type="button">Verwijderen</button></div></div></li>`;
-  const cols = p.zones.map((z) => { const k = S.byColor[it.kleuren[z.id]]; return `<span><i style="--c:${esc(k?.hex || '#ccc')}"></i>${esc(z.naam)}: ${esc(k?.naam || '?')}</span>`; }).join('');
+  const cols = !colorOn(p) ? '<span>Kleuren zoals op de foto</span>' : p.zones.map((z) => { const k = S.byColor[it.kleuren[z.id]]; return `<span><i style="--c:${esc(k?.hex || '#ccc')}"></i>${esc(z.naam)}: ${esc(k?.naam || '?')}</span>`; }).join('');
   return `<li class="ci" data-key="${it.key}" style="--tile:${TILES[i % TILES.length]}">
     <canvas width="192" height="192" aria-hidden="true"></canvas>
     <div>
@@ -414,7 +424,7 @@ function cartRowHTML({ it, p, ok, gone, msg }, i) {
         <div class="qty" role="group" aria-label="Aantal">
           <button type="button" data-ci="min" aria-label="Eén minder">−</button><span>${it.aantal}</span><button type="button" data-ci="plus" aria-label="Eén meer">+</button>
         </div>
-        <span class="ci-price">${euro(p.prijs * it.aantal)}</span>
+        <span class="ci-price">${hasPrice(p) ? euro(p.prijs * it.aantal) : 'op aanvraag'}</span>
       </div>
       <div class="ci-actions"><a href="#/p/${encodeURIComponent(p.id)}?item=${it.key}">Kleuren aanpassen</a><button class="linkbtn" data-ci="del" type="button">Verwijderen</button></div>
     </div>
@@ -460,9 +470,9 @@ export function orderSummary(items) {
   let total = 0;
   const lines = items.map((it, i) => {
     const p = productById(it.productId);
-    const sub = p.prijs * it.aantal; total += sub;
-    const cols = p.zones.map((z) => `${z.naam}: ${S.byColor[it.kleuren[z.id]]?.naam || '?'}`).join(' | ');
-    return { text: `${i + 1}) ${it.aantal} x ${p.naam} — ${euro(sub)}\n   ${cols}`, naam: p.naam, aantal: it.aantal, cols, sub };
+    const sub = hasPrice(p) ? p.prijs * it.aantal : null; total += sub || 0;
+    const cols = !colorOn(p) ? 'kleuren zoals op de foto' : p.zones.map((z) => `${z.naam}: ${S.byColor[it.kleuren[z.id]]?.naam || '?'}`).join(' | ');
+    return { text: `${i + 1}) ${it.aantal} x ${p.naam} — ${sub == null ? 'prijs op aanvraag' : euro(sub)}\n   ${cols}`, naam: p.naam, aantal: it.aantal, cols, sub };
   });
   return { lines, total };
 }
@@ -501,14 +511,14 @@ async function submitOrder(form) {
       '',
       ...lines.map((l) => l.text),
       '',
-      `TOTAAL: ${euro(total)} (te betalen bij overhandiging: cash of Payconiq)`,
+      `TOTAAL: ${euro(total)}${lines.some((l) => l.sub == null) ? ' + prijs op aanvraag (zelf nog doorgeven)' : ''} (te betalen bij overhandiging: cash of Payconiq)`,
     ].join('\n');
     const res = await fetch('https://api.web3forms.com/submit', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
       body: JSON.stringify({
         access_key: CONFIG.web3formsKey,
-        subject: `🛒 Nieuwe bestelling ${nr} – ${euro(total)} – ${f.naam.trim()}`,
+        subject: `🛒 Nieuwe bestelling ${nr} – ${total ? euro(total) : 'prijs op aanvraag'} – ${f.naam.trim()}`,
         from_name: S.inst.shopNaam || '3D-shop',
         name: f.naam.trim(),
         phone: gsm,
@@ -543,7 +553,7 @@ function viewThanks() {
       <div class="ordernr">${esc(o.nr)}</div>
       <div class="panel summary">
         <h2>Wat je bestelde</h2>
-        <ul>${o.lines.map((l) => `<li><b>${l.aantal} × ${esc(l.naam)}</b> (${euro(l.sub)})<br><span class="muted">${esc(l.cols)}</span></li>`).join('')}</ul>
+        <ul>${o.lines.map((l) => `<li><b>${l.aantal} × ${esc(l.naam)}</b> (${l.sub == null ? 'prijs op aanvraag' : euro(l.sub)})<br><span class="muted">${esc(l.cols)}</span></li>`).join('')}</ul>
         <div class="total"><span>Totaal</span><span>${euro(o.total)}</span></div>
       </div>
       <h2 style="margin-top:34px">Zo gaat het nu verder</h2>

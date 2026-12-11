@@ -47,6 +47,10 @@ Beheer → **🎨 Kleuren** → onderaan "Nieuwe kleur": naam, kleur en soort (m
 5. Kijk bij **Test-kleuren** of het inkleuren er goed uitziet. Te veel of te weinig schaduw?
    Gebruik het schuifje **Schaduw** bij die zone.
 6. Vul naam, beschrijving, prijs en formaat in → **Klaar** → **Opslaan & online zetten**.
+   - Laat je de **prijs leeg**, dan staat er "Prijs op aanvraag".
+   - **Link naar het model op Bambu Lab**: verschijnt als link op de productpagina.
+   - **Opmerking voor de koper**: staat in een kader op de productpagina.
+   - **Koper mag zelf de kleuren kiezen** uitvinken: de print wordt dan getoond en verkocht in de kleuren van de foto.
 
 ### Een print tijdelijk verbergen
 Beheer → **🧩 Prints** → schuifje op "Verborgen" → **Opslaan & online zetten**.
@@ -102,7 +106,7 @@ Een zonemasker is een PNG even groot als de foto, waarin de rode waarde van elke
 het zonenummer × 30 is (0 = niet inkleurbaar).
 
 - Geen cookies, geen tracking, geen externe lettertypes (alles staat lokaal).
-- De vier voorbeeldprints zijn computerbeelden: vervang ze door echte foto's en verwijder ze via het beheer.
+- De prints zijn echte foto's van Floris; de zonemaskers van de eerste 7 zijn met een achtergrond-verwijderaar gemaakt.
 
 ## Ideeën voor later
 - "Zo maak ik het": galerij met timelapse-video's van de printer
