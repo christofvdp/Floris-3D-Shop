@@ -67,11 +67,11 @@ Vraag bij betaling met Payconiq om het **bestelnummer** te vermelden.
 ### Site online zetten (GitHub Pages)
 1. In deze repository: **Settings → Pages**
 2. **Source**: "Deploy from a branch", **Branch**: `main`, map **/ (root)** → **Save**
-3. Na 1 à 2 minuten staat de site op `https://christofvdp.github.io/floris-3d-shop/`
+3. Na 1 à 2 minuten staat de site op `https://christofvdp.github.io/Floris-3D-Shop/`
 
 ### Sleutel maken (voor het beheer)
 1. Ga naar **github.com/settings/personal-access-tokens/new**
-2. **Repository access**: "Only select repositories" → `floris-3d-shop`
+2. **Repository access**: "Only select repositories" → `Floris-3D-Shop`
 3. **Permissions → Repository permissions → Contents**: **Read and write**
 4. **Expiration**: bv. 1 jaar (daarna een nieuwe maken)
 5. **Generate token** en plak hem meteen in het beheer van de site.

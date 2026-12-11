@@ -6,5 +6,5 @@ export const CONFIG = {
   web3formsKey: '6d90c4b4-4db8-4b52-a27e-f6e8f493390d',
 
   // Waar het beheer de wijzigingen opslaat.
-  github: { owner: 'christofvdp', repo: 'floris-3d-shop', branch: 'main' },
+  github: { owner: 'christofvdp', repo: 'Floris-3D-Shop', branch: 'main' },
 };
