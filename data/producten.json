@@ -1,0 +1,67 @@
+{
+  "producten": [
+    {
+      "id": "octo",
+      "naam": "Octo de octopus",
+      "beschrijving": "Een vrolijke octopus voor op je bureau of boekenplank. Acht tentakels, nul zorgen.",
+      "formaat": "± 7 cm hoog",
+      "prijs": 6,
+      "zichtbaar": true,
+      "foto": "img/producten/octo.webp",
+      "masker": "img/producten/octo-zones.png",
+      "zones": [
+        { "id": 1, "naam": "Lichaam", "fotokleur": "roze", "schaduw": 1 },
+        { "id": 2, "naam": "Ogen", "fotokleur": "wit", "schaduw": 1 },
+        { "id": 3, "naam": "Pupillen", "fotokleur": "zwart", "schaduw": 1 }
+      ]
+    },
+    {
+      "id": "raket",
+      "naam": "Raket Rakker",
+      "beschrijving": "Klaar voor lancering! Een stoere raket die rechtop staat op zijn eigen vinnen.",
+      "formaat": "± 10 cm hoog",
+      "prijs": 8,
+      "zichtbaar": true,
+      "foto": "img/producten/raket.webp",
+      "masker": "img/producten/raket-zones.png",
+      "zones": [
+        { "id": 1, "naam": "Romp", "fotokleur": "wit", "schaduw": 1 },
+        { "id": 2, "naam": "Neus", "fotokleur": "rood", "schaduw": 1 },
+        { "id": 3, "naam": "Vinnen", "fotokleur": "blauw", "schaduw": 1 },
+        { "id": 4, "naam": "Venster", "fotokleur": "turquoise", "schaduw": 1 }
+      ]
+    },
+    {
+      "id": "robot",
+      "naam": "Robbie de robot",
+      "beschrijving": "Een kleine robotvriend met een antenne die altijd ontvangst heeft. Batterijen niet nodig.",
+      "formaat": "± 9 cm hoog",
+      "prijs": 7,
+      "zichtbaar": true,
+      "foto": "img/producten/robot.webp",
+      "masker": "img/producten/robot-zones.png",
+      "zones": [
+        { "id": 1, "naam": "Lijf", "fotokleur": "grijs", "schaduw": 1 },
+        { "id": 2, "naam": "Hoofd", "fotokleur": "zilver", "schaduw": 1 },
+        { "id": 3, "naam": "Armen & benen", "fotokleur": "oranje", "schaduw": 1 },
+        { "id": 4, "naam": "Ogen", "fotokleur": "geel", "schaduw": 1 },
+        { "id": 5, "naam": "Antenne", "fotokleur": "rood", "schaduw": 1 }
+      ]
+    },
+    {
+      "id": "paddo",
+      "naam": "Paddo de paddenstoel",
+      "beschrijving": "Een sprookjesachtige paddenstoel die elk plekje gezelliger maakt.",
+      "formaat": "± 6 cm hoog",
+      "prijs": 5,
+      "zichtbaar": true,
+      "foto": "img/producten/paddo.webp",
+      "masker": "img/producten/paddo-zones.png",
+      "zones": [
+        { "id": 1, "naam": "Hoed", "fotokleur": "rood", "schaduw": 1 },
+        { "id": 2, "naam": "Stippen", "fotokleur": "wit", "schaduw": 1 },
+        { "id": 3, "naam": "Steel", "fotokleur": "beige", "schaduw": 1 }
+      ]
+    }
+  ]
+}

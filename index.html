@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="nl-BE">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Floris' 3D-shop</title>
+  <meta name="description" content="Zelf ingekleurde 3D-prints, met de hand gemaakt door Floris. Kies je print, kies je kleuren, klaar!">
+  <meta name="theme-color" content="#FFF4E6">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="fonts/fredoka.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/style.css">
+  <script type="module" src="js/app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#app">Naar de inhoud</a>
+
+  <header class="topbar">
+    <div class="wrap topbar-in">
+      <a class="logo" href="#/" aria-label="Naar de startpagina">
+        <span class="logo-cube" aria-hidden="true"></span>
+        <span class="logo-text" data-shopnaam>Floris' 3D-shop</span>
+      </a>
+      <nav class="topnav" aria-label="Hoofdmenu">
+        <a href="#/" class="navlink">Prints</a>
+        <a href="#/info" class="navlink">Hoe werkt het?</a>
+        <a href="#/mandje" class="cartbtn" aria-label="Mandje">
+          <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M7 18a2 2 0 1 0 0 4 2 2 0 0 0 0-4Zm10 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4ZM3 2h2.2l.6 3H21l-2.2 9.1a2 2 0 0 1-2 1.5H8.4a2 2 0 0 1-2-1.6L4.4 4H3a1 1 0 0 1 0-2Z"/></svg>
+          <span class="cartlabel">Mandje</span>
+          <span class="badge" data-cartcount hidden>0</span>
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="app" tabindex="-1">
+    <div class="loading" role="status"><span class="spinner"></span> Even laden…</div>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap footer-in">
+      <p class="footer-fun">Met liefde en heel veel laagjes geprint 🧡</p>
+      <p class="smallprint">
+        © <span data-jaar></span> <span data-shopnaam>Floris' 3D-shop</span>
+        · Verkoper: <span data-verkoper>Floris</span> (particulier, occasionele verkoop)
+        <span data-contact-wrap hidden>· Contact: <a data-contact href="#"></a></span>
+        · Prijzen in euro, alles inbegrepen, geen verzendkosten (persoonlijke overhandiging)
+        · Gepersonaliseerde prints vallen niet onder het herroepingsrecht
+        · <a href="#/privacy">Privacy</a>
+        · <a href="#/beheer" class="beheerlink">beheer</a>
+      </p>
+    </div>
+  </footer>
+
+  <div class="toast" role="status" aria-live="polite" hidden></div>
+</body>
+</html>
