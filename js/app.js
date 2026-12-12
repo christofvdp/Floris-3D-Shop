@@ -50,6 +50,16 @@ const inStock = () => S.kleuren.filter((k) => k.voorraad);
 const visibleProducts = () => S.producten.filter((p) => p.zichtbaar !== false);
 const productById = (id) => S.producten.find((p) => p.id === id);
 const dagen = () => S.inst.levertijdDagen || 5;
+const isVideo = (path) => /\.(mp4|webm|mov|m4v)$/i.test(path || '');
+const extraMedia = (p) => (Array.isArray(p.fotos) ? p.fotos.filter((f) => typeof f === 'string' && f) : []);
+const fmtMm = (n) => String(Math.round(n * 10) / 10).replace('.', ',');
+/** Afmetingen als tekst, bv. "120 × 80 × 35 mm (h × b × d)". Lege maten worden overgeslagen. */
+export function sizeText(p) {
+  const a = p.afmetingen || {};
+  const parts = [['h', a.hoogte], ['b', a.breedte], ['d', a.diepte]].filter(([, v]) => typeof v === 'number' && v > 0);
+  if (!parts.length) return p.formaat ? String(p.formaat) : '';
+  return `${parts.map(([, v]) => fmtMm(v)).join(' × ')} mm (${parts.map(([k]) => k).join(' × ')})`;
+}
 
 async function getRecolorer(p) {
   if (!S.rc.has(p.id)) S.rc.set(p.id, loadProduct(p));
@@ -214,11 +224,18 @@ async function viewProduct(id, itemKey) {
         <div class="stage-wrap">
           <div class="stage" style="--tile:${TILES[Math.max(0, idx) % TILES.length]}">
             <canvas aria-label="Voorbeeld van ${esc(p.naam)} in jouw kleuren" role="img"></canvas>
+            <div class="stage-media" hidden></div>
             <div class="stage-tools" ${kiezen ? '' : 'hidden'}>
               <button class="btn small alt" data-act="reset" type="button">↺ Origineel</button>
               <button class="btn small yellow" data-act="random" type="button">🎲 Verras me</button>
             </div>
           </div>
+          ${extraMedia(p).length ? `<div class="gallery" role="group" aria-label="Foto's">
+            <button type="button" class="gal-thumb" data-media="" aria-pressed="true" aria-label="Hoofdfoto${kiezen ? ' in jouw kleuren' : ''}"><img src="${esc(p.foto)}" alt="" loading="lazy">${kiezen ? '<span class="gal-tag">🎨</span>' : ''}</button>
+            ${extraMedia(p).map((f, i) => `<button type="button" class="gal-thumb" data-media="${esc(f)}" aria-pressed="false" aria-label="${isVideo(f) ? 'Filmpje' : 'Foto ' + (i + 2)}">${isVideo(f)
+              ? `<video src="${esc(f)}#t=0.1" muted playsinline preload="metadata"></video><span class="gal-tag">▶</span>`
+              : `<img src="${esc(f)}" alt="" loading="lazy">`}</button>`).join('')}
+          </div>` : ''}
           <p class="stage-hint" ${kiezen ? '' : 'hidden'}>Tik op een onderdeel van de print om het te kiezen. Het voorbeeld is een computerbeeld; echte kleuren kunnen een tikje afwijken.</p>
         </div>
         <div class="pdp-info">
@@ -226,9 +243,8 @@ async function viewProduct(id, itemKey) {
           <div class="pdp-price ${hasPrice(p) ? '' : 'ask'}">${priceText(p)}</div>
           <p class="pdp-desc">${esc(p.beschrijving)}</p>
           ${p.opmerking?.trim() ? `<p class="pdp-note">${esc(p.opmerking.trim())}</p>` : ''}
-          ${okLink(p.link) ? `<p><a class="pdp-link" href="${esc(p.link.trim())}" target="_blank" rel="noopener">Bekijk het model op Bambu Lab ↗</a></p>` : ''}
           <div class="chips">
-            ${p.formaat ? `<span class="chip">📏 ${esc(p.formaat)}</span>` : ''}
+            ${sizeText(p) ? `<span class="chip">📏 ${esc(sizeText(p))}</span>` : ''}
             <span class="chip">🎨 ${kiezen ? `${p.zones.length} ${p.zones.length === 1 ? 'onderdeel' : 'onderdelen'} in te kleuren` : 'kleuren zoals op de foto'}</span>
             <span class="chip">⏱️ klaar binnen ±${dagen()} dagen</span>
           </div>
@@ -280,9 +296,24 @@ async function viewProduct(id, itemKey) {
   draw();
 
   app.addEventListener('click', onClick);
+  const mediaEl = $('.stage-media', app);
+  const showMedia = (path) => {
+    const main = !path;
+    canvas.hidden = !main;
+    mediaEl.hidden = main;
+    $('.stage-tools', app).style.visibility = main ? '' : 'hidden';
+    mediaEl.innerHTML = main ? '' : isVideo(path)
+      ? `<video src="${esc(path)}" controls autoplay loop muted playsinline></video>`
+      : `<img src="${esc(path)}" alt="${esc(p.naam)}">`;
+    $$('.gal-thumb', app).forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.media === (path || ''))));
+  };
+
   function onClick(e) {
+    const g = e.target.closest('.gal-thumb');
+    if (g) { showMedia(g.dataset.media); return; }
     const sw = e.target.closest('.sw');
     if (sw) {
+      if (canvas.hidden) showMedia('');
       sel[sw.dataset.zone] = sw.dataset.color;
       syncUI(); draw(); wiggle();
       return;
@@ -290,6 +321,7 @@ async function viewProduct(id, itemKey) {
     const q = e.target.closest('[data-q]');
     if (q) { qty = Math.max(1, Math.min(20, qty + Number(q.dataset.q))); $('.qty output', app).textContent = qty; return; }
     const act = e.target.closest('[data-act]')?.dataset.act;
+    if ((act === 'random' || act === 'reset') && canvas.hidden) showMedia('');
     if (act === 'random') {
       for (const z of p.zones) sel[z.id] = stock[Math.floor(Math.random() * stock.length)].id;
       syncUI(); draw(); wiggle();
@@ -354,6 +386,8 @@ function zoneHTML(z, stock) {
 
 /* ================= Mandje ================= */
 function viewCart() {
+  // Opnieuw tekenen (na +/−) mag geen tweede klik-luisteraar bijzetten: anders telt één klik dubbel.
+  if (cleanup) { cleanup(); cleanup = null; }
   setTitle('Mandje');
   if (!cart.items.length) {
     app.innerHTML = `<div class="wrap empty"><span class="big-emoji">🛒</span><h1>Je mandje is nog leeg</h1><p class="muted">Tijd om iets moois uit te kiezen!</p><a class="btn big" href="#/">Bekijk de prints</a></div>`;
@@ -383,6 +417,8 @@ function viewCart() {
             <textarea id="f-waar" name="overhandiging" maxlength="400" placeholder="Bv. op school tijdens de middagpauze, of in de buurt van …"></textarea></div>
           <div class="field"><label for="f-opm">Opmerking <span class="hint">(niet verplicht)</span></label>
             <textarea id="f-opm" name="opmerking" maxlength="600"></textarea></div>
+          <div class="field"><label for="f-sugg">Tips of ideeën voor de site? <span class="hint">(niet verplicht) Wat kan beter, welke print wil je nog zien?</span></label>
+            <textarea id="f-sugg" name="suggesties" maxlength="800"></textarea></div>
           <label class="hp" aria-hidden="true">Niet invullen <input type="checkbox" name="botcheck" tabindex="-1"></label>
           <label class="check"><input type="checkbox" name="privacy" required> <span>Ik ga akkoord dat mijn voornaam en gsm-nummer gebruikt worden om deze bestelling af te handelen (<a href="#/privacy" target="_blank">privacy</a>).</span></label>
           <p class="err" data-formerr hidden></p>
@@ -472,7 +508,8 @@ export function orderSummary(items) {
     const p = productById(it.productId);
     const sub = hasPrice(p) ? p.prijs * it.aantal : null; total += sub || 0;
     const cols = !colorOn(p) ? 'kleuren zoals op de foto' : p.zones.map((z) => `${z.naam}: ${S.byColor[it.kleuren[z.id]]?.naam || '?'}`).join(' | ');
-    return { text: `${i + 1}) ${it.aantal} x ${p.naam} — ${sub == null ? 'prijs op aanvraag' : euro(sub)}\n   ${cols}`, naam: p.naam, aantal: it.aantal, cols, sub };
+    const link = `\n   Printen via Bambu Lab: ${okLink(p.link) ? p.link.trim() : '(geen link ingevuld bij deze print)'}`;
+    return { text: `${i + 1}) ${it.aantal} x ${p.naam} — ${sub == null ? 'prijs op aanvraag' : euro(sub)}\n   ${cols}${link}`, naam: p.naam, aantal: it.aantal, cols, sub };
   });
   return { lines, total };
 }
@@ -512,6 +549,9 @@ async function submitOrder(form) {
       ...lines.map((l) => l.text),
       '',
       `TOTAAL: ${euro(total)}${lines.some((l) => l.sub == null) ? ' + prijs op aanvraag (zelf nog doorgeven)' : ''} (te betalen bij overhandiging: cash of Payconiq)`,
+      '',
+      '--- Tips en ideeën voor de site ---',
+      f.suggesties?.trim() || '-',
     ].join('\n');
     const res = await fetch('https://api.web3forms.com/submit', {
       method: 'POST',
@@ -572,7 +612,7 @@ function confetti() {
   if (reduceMotion) return;
   const box = document.createElement('div');
   box.className = 'confetti';
-  const cols = ['#FF4D8D', '#FFC93C', '#3B6CFF', '#22C7A9', '#8B5CF6', '#FF8A3D'];
+  const cols = ['#00B3FF', '#FFC93C', '#3B6CFF', '#22C7A9', '#8B5CF6', '#FF8A3D'];
   for (let i = 0; i < 70; i++) {
     const c = document.createElement('i');
     c.style.left = Math.random() * 100 + 'vw';
@@ -617,7 +657,7 @@ function viewPrivacy() {
       <h1>Privacy</h1>
       <p><b>Kort:</b> we vragen alleen wat nodig is om je bestelling te maken en te overhandigen. Meer niet.</p>
       <h3>Wie?</h3><p>${esc(i.shopNaam)} wordt uitgebaat door ${esc(i.verkoper)} (particulier). Vragen? Stuur ${contact}.</p>
-      <h3>Welke gegevens?</h3><p>Je voornaam, je gsm-nummer, je voorstel voor de overhandiging, je opmerking en wat je bestelt.</p>
+      <h3>Welke gegevens?</h3><p>Je voornaam, je gsm-nummer, je voorstel voor de overhandiging, je opmerking, je tips voor de site (als je die geeft) en wat je bestelt.</p>
       <h3>Waarvoor?</h3><p>Alleen om je bestelling af te handelen en de overhandiging af te spreken. We gebruiken je gegevens nooit voor reclame en verkopen ze aan niemand.</p>
       <h3>Hoe?</h3><p>Bij het versturen gaat je bestelling via de dienst Web3Forms als e-mail naar ons. Andere partijen krijgen je gegevens niet.</p>
       <h3>Hoe lang?</h3><p>We wissen je gegevens zodra je bestelling afgehandeld is, en uiterlijk 3 maanden na de overhandiging.</p>

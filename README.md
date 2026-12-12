@@ -46,10 +46,12 @@ Beheer → **🎨 Kleuren** → onderaan "Nieuwe kleur": naam, kleur en soort (m
    welke kleur er nu op de foto staat.
 5. Kijk bij **Test-kleuren** of het inkleuren er goed uitziet. Te veel of te weinig schaduw?
    Gebruik het schuifje **Schaduw** bij die zone.
-6. Vul naam, beschrijving, prijs en formaat in → **Klaar** → **Opslaan & online zetten**.
+6. Vul naam, beschrijving, prijs en afmetingen (hoogte, breedte, diepte in mm) in → **Klaar** → **Opslaan & online zetten**.
    - Laat je de **prijs leeg**, dan staat er "Prijs op aanvraag".
-   - **Link naar het model op Bambu Lab**: verschijnt als link op de productpagina.
+   - **Productieprijs**: alleen voor jou. Het beheer rekent meteen de winst uit (verkoopprijs min productieprijs), in euro en in procent van de productieprijs. De koper ziet dit niet.
+   - **Bambu Lab-link om te printen**: komt alleen in de bestelmail, de koper ziet hem niet.
    - **Opmerking voor de koper**: staat in een kader op de productpagina.
+   - **Extra foto's en filmpje**: komen als kleine fotootjes onder de hoofdfoto. Alleen de hoofdfoto kan de koper inkleuren. Filmpjes max. 15 MB.
    - **Koper mag zelf de kleuren kiezen** uitvinken: de print wordt dan getoond en verkocht in de kleuren van de foto.
 
 ### Een print tijdelijk verbergen
