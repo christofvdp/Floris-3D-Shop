@@ -148,6 +148,15 @@ async function route() {
     app.innerHTML = `<div class="wrap empty"><span class="big-emoji">🛠️</span><h2>Oeps, hier liep iets mis</h2><p class="muted">${esc(e.message)}</p><a class="btn" href="#/">Terug naar de prints</a></div>`;
   }
   if (parts[0]) app.focus({ preventScroll: true });
+  track(path);
+}
+
+/** Telt een paginabezoek in GoatCounter (zonder cookies). Beheer wordt niet geteld. */
+function track(path, tries = 0) {
+  if (path.startsWith('/beheer')) return;
+  const gc = window.goatcounter;
+  if (gc && gc.count) gc.count({ path, title: document.title, event: false });
+  else if (tries < 20) setTimeout(() => track(path, tries + 1), 500); // script nog aan het laden
 }
 
 /* ================= Home ================= */
@@ -661,7 +670,7 @@ function viewPrivacy() {
       <h3>Waarvoor?</h3><p>Alleen om je bestelling af te handelen en de overhandiging af te spreken. We gebruiken je gegevens nooit voor reclame en verkopen ze aan niemand.</p>
       <h3>Hoe?</h3><p>Bij het versturen gaat je bestelling via de dienst Web3Forms als e-mail naar ons. Andere partijen krijgen je gegevens niet.</p>
       <h3>Hoe lang?</h3><p>We wissen je gegevens zodra je bestelling afgehandeld is, en uiterlijk 3 maanden na de overhandiging.</p>
-      <h3>Cookies?</h3><p>Geen cookies en geen tracking. Je mandje wordt enkel in je eigen browser bewaard.</p>
+      <h3>Cookies?</h3><p>Geen cookies en geen tracking. Je mandje wordt enkel in je eigen browser bewaard. Om te weten welke prints populair zijn, tellen we anoniem hoe vaak een pagina bekeken wordt met GoatCounter. Dat werkt zonder cookies en zonder je te volgen: we zien nooit wie je bent.</p>
       <h3>Jouw rechten</h3><p>Je mag je gegevens altijd inkijken, laten verbeteren of laten wissen: stuur ${contact}. Niet tevreden? Je kan terecht bij de Gegevensbeschermingsautoriteit (gegevensbeschermingsautoriteit.be).</p>
     </div>`;
 }
