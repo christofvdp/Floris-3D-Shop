@@ -4,7 +4,9 @@ import { loadImage, imageData, decodeLabels, encodeLabels, Recolorer, choicesFor
 import { detectZones, toLab } from './zones.js';
 
 const VAULT_KEY = 'f3d-beheer-sleutel';
-const ZONE_COLORS = ['#FF4D8D', '#3B6CFF', '#FFC93C', '#22C7A9', '#8B5CF6', '#FF8A3D', '#00B3FF', '#9BE15D'];
+const ZONE_COLORS = ['#EF4444', '#3B6CFF', '#FFC93C', '#22C7A9', '#8B5CF6', '#FF8A3D', '#00B3FF', '#9BE15D'];
+const MAX_VIDEO_MB = 15;
+const isVideo = (path) => /\.(mp4|webm|mov|m4v)$/i.test(path || '');
 const TYPES = { mat: 'Mat', silk: 'Silk (glans)', glitter: 'Glitter', glow: 'Glow-in-the-dark' };
 
 let C;            // context van de shop: { S, setData, esc, euro, toast, CONFIG }
@@ -167,7 +169,7 @@ async function drawLoad() {
     A = {
       kleuren: k.kleuren, producten: p.producten, inst: i,
       dirty: new Set(), pending: new Map(), deletes: new Set(), blobs: new Map(),
-      saved: new Set(p.producten.flatMap((x) => [x.foto, x.masker])),
+      saved: new Set(p.producten.flatMap((x) => [x.foto, x.masker, ...(x.fotos || [])])),
       tab: 'kleuren',
     };
     drawDash();
@@ -286,7 +288,7 @@ function tabSettings() {
   return `
   <div class="panel adm-settings">
     ${f('shopNaam', 'Naam van de shop')}
-    ${f('welkomTitel', 'Welkomsttitel', 'je naam erin wordt automatisch roze')}
+    ${f('welkomTitel', 'Welkomsttitel', 'je naam erin wordt automatisch blauw')}
     <div class="field"><label for="s-welkomTekst">Welkomsttekst</label><textarea id="s-welkomTekst" data-s="welkomTekst">${esc(i.welkomTekst)}</textarea></div>
     ${f('levertijdDagen', 'Levertijd', 'aantal dagen', 'number', 'min="1" max="60"')}
     ${f('verkoper', 'Naam verkoper', 'staat onderaan bij de kleine lettertjes')}
@@ -364,7 +366,7 @@ function onClick(e) {
   } else if (act === 'del-prod') {
     const p = A.producten[i];
     if (!confirm(`"${p.naam}" definitief verwijderen? (Verbergen kan ook.)`)) return;
-    dropFile(p.foto); dropFile(p.masker);
+    dropFile(p.foto); dropFile(p.masker); (p.fotos || []).forEach(dropFile);
     A.producten.splice(i, 1); markDirty('producten'); drawDash();
   } else if (act === 'edit') openEditor(A.producten[i]);
   else if (act === 'new-prod') openEditor(null);
@@ -416,10 +418,12 @@ async function openEditor(p) {
   ED = {
     isNew: !p,
     orig: p,
-    d: p ? clone(p) : { id: '', naam: '', beschrijving: '', formaat: '', prijs: null, zichtbaar: true, kleurkeuze: true, link: '', opmerking: '', foto: '', masker: '', zones: [] },
+    d: p ? clone(p) : { id: '', naam: '', beschrijving: '', formaat: '', afmetingen: {}, prijs: null, zichtbaar: true, kleurkeuze: true, link: '', opmerking: '', foto: '', masker: '', fotos: [], zones: [] },
+    media: (p?.fotos || []).map((path) => ({ path, video: isVideo(path) })),
     w: 0, h: 0, photo: null, photoURL: null, labels: null, photoChanged: false, maskChanged: false,
     view: 'zones', brush: 1, size: 18, undo: [], bgTol: 12, mergeTol: 12, preview: null,
   };
+  if (!ED.d.afmetingen) ED.d.afmetingen = {};
   drawEditor();
   if (p) {
     try {
@@ -479,14 +483,31 @@ function drawEditor() {
         <div class="panel">
           <div class="field"><label for="e-naam">Naam</label><input id="e-naam" data-d="naam" value="${esc(d.naam)}" maxlength="60"></div>
           <div class="field"><label for="e-besch">Korte beschrijving</label><textarea id="e-besch" data-d="beschrijving" maxlength="300">${esc(d.beschrijving)}</textarea></div>
-          <div class="ed-row2">
-            <div class="field"><label for="e-prijs">Prijs (€) <span class="hint">leeg = op aanvraag</span></label><input id="e-prijs" type="number" min="0" step="0.5" data-d="prijs" value="${d.prijs > 0 ? d.prijs : ''}"></div>
-            <div class="field"><label for="e-form">Formaat <span class="hint">bv. ± 7 cm hoog</span></label><input id="e-form" data-d="formaat" value="${esc(d.formaat || '')}" maxlength="40"></div>
-          </div>
+          <div class="field"><label for="e-prijs">Prijs (€) <span class="hint">leeg = op aanvraag</span></label><input id="e-prijs" type="number" min="0" step="0.5" data-d="prijs" value="${d.prijs > 0 ? d.prijs : ''}" style="max-width:160px"></div>
+          <fieldset class="field" style="border:0;padding:0;margin:0 0 14px"><legend style="font-weight:800;margin-bottom:6px">Afmetingen in cm <span class="hint">de koper ziet ze op de productpagina</span></legend>
+            <div class="ed-row3">
+              ${[['hoogte', 'Hoogte'], ['breedte', 'Breedte'], ['diepte', 'Diepte']].map(([k, l]) => `<label class="small">${l}<input type="number" min="0" step="0.1" inputmode="decimal" data-dim="${k}" value="${d.afmetingen?.[k] > 0 ? d.afmetingen[k] : ''}"></label>`).join('')}
+            </div>
+          </fieldset>
           <div class="field"><label for="e-link">Link naar het model op Bambu Lab <span class="hint">niet verplicht</span></label><input id="e-link" type="url" data-d="link" value="${esc(d.link || '')}" placeholder="https://makerworld.com/…" maxlength="300"></div>
           <div class="field"><label for="e-opm">Opmerking voor de koper <span class="hint">staat op de productpagina</span></label><textarea id="e-opm" data-d="opmerking" maxlength="600" placeholder="Bv. ongeveer 70 cm lang. Geen speelgoed voor kleine kinderen.">${esc(d.opmerking || '')}</textarea></div>
           <label class="check"><input type="checkbox" data-d="kleurkeuze" ${d.kleurkeuze !== false ? 'checked' : ''}> Koper mag zelf de kleuren kiezen</label>
           <label class="check"><input type="checkbox" data-d="zichtbaar" ${d.zichtbaar !== false ? 'checked' : ''}> Zichtbaar in de shop</label>
+        </div>
+        <div class="panel" style="margin-top:20px">
+          <h3>📸 Extra foto's en filmpje</h3>
+          <p class="muted small">De koper ziet ze onder de hoofdfoto. Alleen de hoofdfoto kan de koper inkleuren. Een filmpje mag maximaal ${MAX_VIDEO_MB} MB zijn.</p>
+          <div class="ed-media">
+            ${ED.media.map((m, i) => `<div class="ed-media-item" data-m="${i}">
+              ${m.video ? `<video muted playsinline preload="metadata" ${m.dataURL ? `src="${m.dataURL}"` : `data-msrc="${esc(m.path)}"`}></video>` : `<img alt="" ${m.dataURL ? `src="${m.dataURL}"` : `data-msrc="${esc(m.path)}"`}>`}
+              <div class="ed-media-btns">
+                <button class="iconbtn" data-ed="m-left" type="button" aria-label="Naar links" ${i === 0 ? 'disabled' : ''}>←</button>
+                <button class="iconbtn" data-ed="m-del" type="button" aria-label="Verwijderen">🗑️</button>
+                <button class="iconbtn" data-ed="m-right" type="button" aria-label="Naar rechts" ${i === ED.media.length - 1 ? 'disabled' : ''}>→</button>
+              </div>
+            </div>`).join('')}
+          </div>
+          <label class="btn small alt">+ Foto of filmpje toevoegen<input type="file" accept="image/*,video/mp4,video/webm,video/quicktime" multiple data-ed="media" hidden></label>
         </div>
         ${has ? `
         <h3 style="margin-top:22px">Kleurzones (${d.zones.length}/${MAX_ZONES})</h3>
@@ -518,6 +539,49 @@ function drawEditor() {
   ${saveBar()}`;
   root.onclick = edClick; root.oninput = edInput; root.onchange = edChange; root.onsubmit = (e) => e.preventDefault();
   if (has) { paintCanvas(); bindPainting(); }
+  loadMediaThumbs();
+}
+
+async function loadMediaThumbs() {
+  for (const el of $$('[data-msrc]')) {
+    try { el.src = await urlFor(el.dataset.msrc); } catch { /* geen voorbeeld */ }
+  }
+}
+
+const readAsDataURL = (file) => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(file); });
+
+async function addMedia(files) {
+  for (const file of files) {
+    const type = file.type || '';
+    const video = type.startsWith('video/') || /\.(mp4|webm|mov|m4v)$/i.test(file.name);
+    try {
+      if (video) {
+        if (file.size > MAX_VIDEO_MB * 1024 * 1024) { alert(`"${file.name}" is te groot (${(file.size / 1048576).toFixed(1)} MB). Maximaal ${MAX_VIDEO_MB} MB: maak het filmpje korter.`); continue; }
+        const ext = (file.name.match(/\.(mp4|webm|mov|m4v)$/i)?.[1] || (type.includes('webm') ? 'webm' : type.includes('quicktime') ? 'mov' : 'mp4')).toLowerCase();
+        ED.media.push({ video: true, ext, dataURL: await readAsDataURL(file) });
+      } else if (type === 'image/gif') {
+        if (file.size > MAX_VIDEO_MB * 1024 * 1024) { alert(`"${file.name}" is te groot. Maximaal ${MAX_VIDEO_MB} MB.`); continue; }
+        ED.media.push({ video: false, ext: 'gif', dataURL: await readAsDataURL(file) });
+      } else {
+        const { url, ext } = await shrinkImage(file, 1200);
+        ED.media.push({ video: false, ext, dataURL: url });
+      }
+    } catch (e) { alert(`"${file.name}" kon niet geladen worden.`); }
+  }
+  drawEditor();
+}
+
+async function shrinkImage(file, max) {
+  let bmp;
+  try { bmp = await createImageBitmap(file); }
+  catch { bmp = await loadImage(URL.createObjectURL(file)); }
+  const sw = bmp.width || bmp.naturalWidth, sh = bmp.height || bmp.naturalHeight;
+  const s = Math.min(1, max / Math.max(sw, sh));
+  const c = document.createElement('canvas'); c.width = Math.round(sw * s); c.height = Math.round(sh * s);
+  const x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(bmp, 0, 0, c.width, c.height);
+  let url = c.toDataURL('image/webp', 0.86), ext = 'webp';
+  if (!url.startsWith('data:image/webp')) { url = c.toDataURL('image/jpeg', 0.88); ext = 'jpg'; }
+  return { url, ext };
 }
 
 function zoneCounts() {
@@ -600,6 +664,10 @@ function edInput(e) {
   if (el.dataset.d) {
     ED.d[el.dataset.d] = el.type === 'checkbox' ? el.checked : el.type === 'number' ? (el.value.trim() === '' ? null : Number(el.value)) : el.value;
   }
+  if (el.dataset.dim) {
+    const v = el.value.trim() === '' ? null : Number(el.value.replace(',', '.'));
+    ED.d.afmetingen[el.dataset.dim] = v;
+  }
   const zEl = el.closest('.ed-zone');
   if (zEl && el.dataset.zf === 'naam') ED.d.zones.find((z) => z.id === Number(zEl.dataset.z)).naam = el.value;
   if (zEl && el.dataset.zf === 'schaduw') { ED.d.zones.find((z) => z.id === Number(zEl.dataset.z)).schaduw = Number(el.value); if (ED.view === 'preview') paintCanvas(); }
@@ -612,6 +680,7 @@ async function edChange(e) {
   const el = e.target;
   if (el.dataset.d === 'zichtbaar' || el.dataset.d === 'kleurkeuze') ED.d[el.dataset.d] = el.checked;
   if (el.dataset.ed === 'file' && el.files[0]) return newPhoto(el.files[0]);
+  if (el.dataset.ed === 'media' && el.files.length) return addMedia([...el.files]);
   const zEl = el.closest('.ed-zone');
   if (!zEl) return;
   const id = Number(zEl.dataset.z);
@@ -652,6 +721,11 @@ function edClick(e) {
     for (let i = 0; i < ED.labels.length; i++) if (ED.labels[i] === id) ED.labels[i] = 0;
     ED.d.zones = ED.d.zones.filter((z) => z.id !== id);
     renumber(); drawEditor();
+  } else if (act === 'm-left' || act === 'm-right' || act === 'm-del') {
+    const i = Number(e.target.closest('[data-m]').dataset.m);
+    if (act === 'm-del') { if (!confirm('Deze foto of dit filmpje weghalen?')) return; ED.media.splice(i, 1); }
+    else { const j = act === 'm-left' ? i - 1 : i + 1; [ED.media[i], ED.media[j]] = [ED.media[j], ED.media[i]]; }
+    drawEditor();
   } else if (act === 'done') finishEditor();
 }
 
@@ -710,6 +784,12 @@ function finishEditor() {
   d.link = (d.link || '').trim();
   if (d.link && !/^https:\/\/\S+$/.test(d.link)) problems.push('De Bambu Lab-link moet met https:// beginnen.');
   d.opmerking = (d.opmerking || '').trim();
+  for (const [k, l] of [['hoogte', 'hoogte'], ['breedte', 'breedte'], ['diepte', 'diepte']]) {
+    const v = d.afmetingen[k];
+    if (v == null) delete d.afmetingen[k];
+    else if (!(v > 0) || v > 1000) problems.push(`Vul een geldige ${l} in (in cm), of laat het vak leeg.`);
+    else d.afmetingen[k] = Math.round(v * 10) / 10;
+  }
   if (!ED.photo) problems.push('Kies een foto.');
   const counts = ED.photo ? zoneCounts() : [];
   if (ED.photo && !d.zones.some((z) => counts[z.id] > 0)) problems.push('Er moet minstens één kleurzone zijn.');
@@ -732,6 +812,15 @@ function finishEditor() {
     d.masker = `img/producten/${d.id}-${stamp}-zones.png`;
     A.pending.set(d.masker, { dataURL: encodeLabels(ED.labels, ED.w, ED.h) });
   }
+  // extra foto's en filmpje
+  const keep = new Set(ED.media.filter((m) => m.path).map((m) => m.path));
+  (ED.orig?.fotos || []).filter((f) => !keep.has(f)).forEach(dropFile);
+  d.fotos = ED.media.map((m, i) => {
+    if (m.path) return m.path;
+    const path = `img/producten/${d.id}-${stamp}-extra${i + 1}.${m.ext}`;
+    A.pending.set(path, { dataURL: m.dataURL });
+    return path;
+  });
   if (ED.isNew) A.producten.push(d);
   else A.producten[A.producten.indexOf(ED.orig)] = d;
   A.dirty.add('producten');
