@@ -422,7 +422,7 @@ function viewCart() {
           <div class="field"><label for="f-naam">Je voornaam</label><input id="f-naam" name="naam" type="text" autocomplete="given-name" required maxlength="60"></div>
           <div class="field"><label for="f-gsm">Je gsm-nummer <span class="hint">zodat Floris je een berichtje kan sturen</span></label>
             <input id="f-gsm" name="gsm" type="tel" inputmode="tel" autocomplete="tel" placeholder="0470 12 34 56" required maxlength="20"></div>
-          <div class="field"><label for="f-mail">Je e-mailadres <span class="hint">(niet verplicht) dan krijg je een bestelbevestiging</span></label>
+          <div class="field"><label for="f-mail">Je e-mailadres <span class="hint">(niet verplicht) dan krijg je een bestelbevestiging. Liever niet? Neem na het versturen dan een screenshot van je bestelling.</span></label>
             <input id="f-mail" name="email" type="email" inputmode="email" autocomplete="email" maxlength="120" placeholder="naam@voorbeeld.be"></div>
           <div class="field"><label for="f-waar">Waar en wanneer past de overhandiging? <span class="hint">(mag ook later via berichtje)</span></label>
             <textarea id="f-waar" name="overhandiging" maxlength="400" placeholder="Bv. op school tijdens de middagpauze, of in de buurt van …"></textarea></div>
@@ -631,7 +631,8 @@ function viewThanks() {
       <h1>Joepie, bedankt ${esc(o.naam)}!</h1>
       <p class="lead">Je bestelling is goed aangekomen. Je bestelnummer:</p>
       <div class="ordernr">${esc(o.nr)}</div>
-      ${o.email ? `<p class="muted">📧 We stuurden een bevestiging naar <b>${esc(o.email)}</b>. Niets gekregen? Kijk even bij je spam.</p>` : ''}
+      ${o.email ? `<p class="muted">📧 We stuurden een bevestiging naar <b>${esc(o.email)}</b>. Niets gekregen? Kijk even bij je spam.</p>`
+        : `<p class="note">📸 <b>Tip:</b> neem nu een screenshot van deze pagina, dan heb je je bestelnummer en je bestelling altijd bij de hand.</p>`}
       <div class="panel summary">
         <h2>Wat je bestelde</h2>
         <ul>${o.lines.map((l) => `<li><b>${l.aantal} × ${esc(l.naam)}</b> (${l.sub == null ? 'prijs op aanvraag' : euro(l.sub)})<br><span class="muted">${esc(l.cols)}</span></li>`).join('')}</ul>
