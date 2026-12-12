@@ -5,7 +5,7 @@
       "naam": "Zwart",
       "hex": "#000000",
       "type": "mat",
-      "voorraad": false
+      "voorraad": true
     },
     {
       "id": "goud",
