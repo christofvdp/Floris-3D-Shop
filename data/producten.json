@@ -164,6 +164,34 @@
           "schaduw": 1
         }
       ]
+    },
+    {
+      "id": "kruisboog-voor-wattenstaafjes",
+      "naam": "Kruisboog voor wattenstaafjes",
+      "beschrijving": "",
+      "formaat": "",
+      "afmetingen": {
+        "breedte": 130,
+        "hoogte": 100,
+        "diepte": 5
+      },
+      "prijs": null,
+      "zichtbaar": true,
+      "kleurkeuze": true,
+      "link": "https://makerworld.com/models/3059676?appSharePlatform=copy",
+      "opmerking": "",
+      "foto": "img/producten/kruisboog-voor-wattenstaafjes-mxkfytwg.jpg",
+      "masker": "img/producten/kruisboog-voor-wattenstaafjes-mxkfytwg-zones.png",
+      "fotos": [],
+      "zones": [
+        {
+          "id": 1,
+          "naam": "Onderdeel 1",
+          "fotokleur": "brons",
+          "schaduw": 1
+        }
+      ],
+      "productieprijs": null
     }
   ]
 }
