@@ -452,3 +452,5 @@ input[type=range] { width: 100%; accent-color: var(--blue); }
 .stat-bar span { display: block; height: 100%; background: var(--blue); min-width: 0; }
 .stat-n { font: 700 18px/1 var(--font-head); min-width: 3ch; text-align: right; }
 @media (max-width: 560px) { .stat-bars li { grid-template-columns: 1fr auto; } .stat-bar { grid-column: 1 / -1; grid-row: 2; } }
+.stat-sold { list-style: none; padding: 0; margin: 12px 0 0; display: grid; gap: 8px; }
+.stat-sold li { display: grid; grid-template-columns: 1fr auto auto auto; align-items: center; gap: 10px; padding: 6px 0; border-bottom: 1px dashed #d8d2c6; }
