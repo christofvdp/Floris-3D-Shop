@@ -600,7 +600,8 @@ async function sendConfirmation({ email, naam, nr, lines, total }) {
   const ej = CONFIG.emailjs || {};
   if (!ej.serviceId || !ej.templateId || !ej.publicKey) return false;
   // Zonder Bambu-link: die is enkel voor Floris.
-  const overzicht = lines.map((l, i) => `${i + 1}) ${l.aantal} x ${l.naam}: ${l.sub == null ? 'prijs op aanvraag' : euro(l.sub)}\n   ${l.cols}`).join('\n');
+  // Als HTML (in de EmailJS-sjabloon met drie accolades: {{{overzicht}}}); alle klanttekst wordt ge-escaped.
+  const overzicht = lines.map((l) => `<li><b>${l.aantal} × ${esc(l.naam)}</b>: ${l.sub == null ? 'prijs op aanvraag' : euro(l.sub)}<br><small>${esc(l.cols)}</small></li>`).join('');
   const totaal = `${euro(total)}${lines.some((l) => l.sub == null) ? ' + prijs op aanvraag' : ''}`;
   try {
     const r = await fetch('https://api.emailjs.com/api/v1.0/email/send', {

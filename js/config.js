@@ -7,7 +7,7 @@ export const CONFIG = {
 
   // EmailJS: stuurt de klant een bestelbevestiging (enkel als die een e-mailadres invult).
   // Deze gegevens mogen publiek zichtbaar zijn. Leeg = geen bevestiging.
-  emailjs: { serviceId: '', templateId: '', publicKey: '' },
+  emailjs: { serviceId: 'service_vhx8k8h', templateId: '', publicKey: '' },
 
   // GoatCounter: telt bezoeken zonder cookies (https://floris3dprintshop.goatcounter.com).
   goatcounter: 'floris3dprintshop',
