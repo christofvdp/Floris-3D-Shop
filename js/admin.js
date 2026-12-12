@@ -251,7 +251,7 @@ function tabPrints() {
     ${A.producten.map((p, i) => `
     <li class="adm-prod ${p.zichtbaar === false ? 'is-out' : ''}" data-i="${i}">
       <img data-thumb="${esc(p.foto)}" alt="" width="80" height="80">
-      <div class="adm-prod-info"><b>${esc(p.naam)}</b><span class="muted">${p.prijs > 0 ? C.euro(p.prijs) : 'prijs op aanvraag'}${profit(p) ? ` · winst ${C.euro(profit(p).winst)} (${pct(profit(p).opVerkoop)})` : ''} · ${p.kleurkeuze === false ? 'kleur vast' : p.zones.length + ' zones'}</span></div>
+      <div class="adm-prod-info"><b>${esc(p.naam)}</b><span class="muted">${p.prijs > 0 ? C.euro(p.prijs) : 'prijs op aanvraag'}${profit(p) ? ` · winst ${C.euro(profit(p).winst)} (${pct(profit(p).opProductie)})` : ''} · ${p.kleurkeuze === false ? 'kleur vast' : p.zones.length + ' zones'}</span></div>
       <label class="switch"><input type="checkbox" data-f="zichtbaar" ${p.zichtbaar !== false ? 'checked' : ''}><span class="slider" aria-hidden="true"></span><span class="switch-l">${p.zichtbaar !== false ? 'Zichtbaar' : 'Verborgen'}</span></label>
       <div class="adm-prod-btns">
         <button class="iconbtn" data-act="up" type="button" aria-label="Naar boven" ${i === 0 ? 'disabled' : ''}>↑</button>
@@ -442,13 +442,13 @@ export function profit(d) {
   const v = d.prijs > 0 ? d.prijs : null, k = d.productieprijs > 0 ? d.productieprijs : null;
   if (v == null || k == null) return null;
   const w = Math.round((v - k) * 100) / 100;
-  return { winst: w, opVerkoop: (w / v) * 100, opProductie: (w / k) * 100 };
+  return { winst: w, opProductie: (w / k) * 100 };
 }
 const pct = (n) => n.toLocaleString('nl-BE', { maximumFractionDigits: 1 }) + '%';
 function profitHTML(d) {
   const r = profit(d);
   if (!r) return `💰 Winst: vul een verkoopprijs én een productieprijs in.`;
-  return `💰 Winst: ${C.euro(r.winst)} · ${pct(r.opVerkoop)} van de verkoopprijs · ${pct(r.opProductie)} bovenop de productieprijs`;
+  return `💰 Winst: ${C.euro(r.winst)} · ${pct(r.opProductie)} op de productieprijs`;
 }
 function updateProfit() {
   const el = $('[data-profit]');

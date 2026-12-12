@@ -48,7 +48,7 @@ Beheer → **🎨 Kleuren** → onderaan "Nieuwe kleur": naam, kleur en soort (m
    Gebruik het schuifje **Schaduw** bij die zone.
 6. Vul naam, beschrijving, prijs en afmetingen (hoogte, breedte, diepte in mm) in → **Klaar** → **Opslaan & online zetten**.
    - Laat je de **prijs leeg**, dan staat er "Prijs op aanvraag".
-   - **Productieprijs**: alleen voor jou. Het beheer rekent meteen de winst uit (verkoopprijs min productieprijs), in euro en in procent. De koper ziet dit niet.
+   - **Productieprijs**: alleen voor jou. Het beheer rekent meteen de winst uit (verkoopprijs min productieprijs), in euro en in procent van de productieprijs. De koper ziet dit niet.
    - **Bambu Lab-link om te printen**: komt alleen in de bestelmail, de koper ziet hem niet.
    - **Opmerking voor de koper**: staat in een kader op de productpagina.
    - **Extra foto's en filmpje**: komen als kleine fotootjes onder de hoofdfoto. Alleen de hoofdfoto kan de koper inkleuren. Filmpjes max. 15 MB.
