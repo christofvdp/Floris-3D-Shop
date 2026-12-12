@@ -422,6 +422,8 @@ function viewCart() {
           <div class="field"><label for="f-naam">Je voornaam</label><input id="f-naam" name="naam" type="text" autocomplete="given-name" required maxlength="60"></div>
           <div class="field"><label for="f-gsm">Je gsm-nummer <span class="hint">zodat Floris je een berichtje kan sturen</span></label>
             <input id="f-gsm" name="gsm" type="tel" inputmode="tel" autocomplete="tel" placeholder="0470 12 34 56" required maxlength="20"></div>
+          <div class="field"><label for="f-mail">Je e-mailadres <span class="hint">(niet verplicht) dan krijg je een bestelbevestiging</span></label>
+            <input id="f-mail" name="email" type="email" inputmode="email" autocomplete="email" maxlength="120" placeholder="naam@voorbeeld.be"></div>
           <div class="field"><label for="f-waar">Waar en wanneer past de overhandiging? <span class="hint">(mag ook later via berichtje)</span></label>
             <textarea id="f-waar" name="overhandiging" maxlength="400" placeholder="Bv. op school tijdens de middagpauze, of in de buurt van …"></textarea></div>
           <div class="field"><label for="f-opm">Opmerking <span class="hint">(niet verplicht)</span></label>
@@ -429,7 +431,7 @@ function viewCart() {
           <div class="field"><label for="f-sugg">Tips of ideeën voor de site? <span class="hint">(niet verplicht) Wat kan beter, welke print wil je nog zien?</span></label>
             <textarea id="f-sugg" name="suggesties" maxlength="800"></textarea></div>
           <label class="hp" aria-hidden="true">Niet invullen <input type="checkbox" name="botcheck" tabindex="-1"></label>
-          <label class="check"><input type="checkbox" name="privacy" required> <span>Ik ga akkoord dat mijn voornaam en gsm-nummer gebruikt worden om deze bestelling af te handelen (<a href="#/privacy" target="_blank">privacy</a>).</span></label>
+          <label class="check"><input type="checkbox" name="privacy" required> <span>Ik ga akkoord dat mijn gegevens gebruikt worden om deze bestelling af te handelen (<a href="#/privacy" target="_blank">privacy</a>).</span></label>
           <p class="err" data-formerr hidden></p>
           <button class="btn big wide" type="submit" ${allOk ? '' : 'disabled'}>Bestelling versturen</button>
           <p class="note" style="margin:14px 0 0">💶 Je betaalt nu nog niets. Floris stuurt je een berichtje om de overhandiging af te spreken. Betalen doe je dan cash of met Payconiq.</p>
@@ -532,6 +534,8 @@ async function submitOrder(form) {
   if (!f.naam?.trim()) { problems.push('Vul je voornaam in.'); $('#f-naam').closest('.field').classList.add('invalid'); }
   const gsm = normalizePhone(f.gsm);
   if (!gsm) { problems.push('Vul een geldig gsm-nummer in, bv. 0470 12 34 56.'); $('#f-gsm').closest('.field').classList.add('invalid'); }
+  const email = f.email?.trim() || '';
+  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { problems.push('Dit e-mailadres klopt niet. Laat het leeg als je geen bevestiging wil.'); $('#f-mail').closest('.field').classList.add('invalid'); }
   if (!f.privacy) problems.push('Vink het akkoord voor je gegevens aan.');
   if (problems.length) { err.textContent = problems.join(' '); err.hidden = false; $('.invalid input, .invalid textarea', form)?.focus(); return; }
   if (f.botcheck) return;
@@ -552,6 +556,7 @@ async function submitOrder(form) {
       '',
       `Voornaam: ${f.naam.trim()}`,
       `Gsm: ${gsm}`,
+      `E-mail: ${email || '(niet ingevuld)'}`,
       `Overhandiging: ${f.overhandiging?.trim() || '(nog af te spreken)'}`,
       `Opmerking: ${f.opmerking?.trim() || '-'}`,
       '',
@@ -571,13 +576,15 @@ async function submitOrder(form) {
         from_name: S.inst.shopNaam || '3D-shop',
         name: f.naam.trim(),
         phone: gsm,
+        ...(email ? { email, replyto: email } : {}),
         message,
         botcheck: false,
       }),
     });
     const data = await res.json().catch(() => ({}));
     if (!res.ok || data.success === false) throw new Error(data.message || 'Versturen mislukt');
-    sessionStorage.setItem('f3d-laatste-bestelling', JSON.stringify({ nr, naam: f.naam.trim(), total, lines: lines.map(({ naam, aantal, cols, sub }) => ({ naam, aantal, cols, sub })) }));
+    const bevestigd = email ? await sendConfirmation({ email, naam: f.naam.trim(), nr, lines, total }) : false;
+    sessionStorage.setItem('f3d-laatste-bestelling', JSON.stringify({ nr, naam: f.naam.trim(), total, email: bevestigd ? email : '', lines: lines.map(({ naam, aantal, cols, sub }) => ({ naam, aantal, cols, sub })) }));
     cart.clear();
     location.hash = '#/bedankt';
   } catch (e) {
@@ -586,6 +593,30 @@ async function submitOrder(form) {
     err.hidden = false;
     btn.disabled = false; btn.textContent = 'Opnieuw proberen';
   }
+}
+
+/** Stuurt de klant een bestelbevestiging via EmailJS. Mislukt dat, dan gaat de bestelling gewoon door. */
+async function sendConfirmation({ email, naam, nr, lines, total }) {
+  const ej = CONFIG.emailjs || {};
+  if (!ej.serviceId || !ej.templateId || !ej.publicKey) return false;
+  // Zonder Bambu-link: die is enkel voor Floris.
+  const overzicht = lines.map((l, i) => `${i + 1}) ${l.aantal} x ${l.naam}: ${l.sub == null ? 'prijs op aanvraag' : euro(l.sub)}\n   ${l.cols}`).join('\n');
+  const totaal = `${euro(total)}${lines.some((l) => l.sub == null) ? ' + prijs op aanvraag' : ''}`;
+  try {
+    const r = await fetch('https://api.emailjs.com/api/v1.0/email/send', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        service_id: ej.serviceId, template_id: ej.templateId, user_id: ej.publicKey,
+        template_params: {
+          to_email: email, naam, bestelnummer: nr, overzicht, totaal,
+          levertijd: `±${dagen()} dagen`, shopnaam: S.inst.shopNaam || '3D-shop', verkoper: S.inst.verkoper || 'Floris',
+        },
+      }),
+    });
+    if (!r.ok) throw new Error(`EmailJS ${r.status}: ${await r.text()}`);
+    return true;
+  } catch (e) { console.error(e); return false; }
 }
 
 /* ================= Bedankt ================= */
@@ -600,6 +631,7 @@ function viewThanks() {
       <h1>Joepie, bedankt ${esc(o.naam)}!</h1>
       <p class="lead">Je bestelling is goed aangekomen. Je bestelnummer:</p>
       <div class="ordernr">${esc(o.nr)}</div>
+      ${o.email ? `<p class="muted">📧 We stuurden een bevestiging naar <b>${esc(o.email)}</b>. Niets gekregen? Kijk even bij je spam.</p>` : ''}
       <div class="panel summary">
         <h2>Wat je bestelde</h2>
         <ul>${o.lines.map((l) => `<li><b>${l.aantal} × ${esc(l.naam)}</b> (${l.sub == null ? 'prijs op aanvraag' : euro(l.sub)})<br><span class="muted">${esc(l.cols)}</span></li>`).join('')}</ul>
@@ -666,9 +698,9 @@ function viewPrivacy() {
       <h1>Privacy</h1>
       <p><b>Kort:</b> we vragen alleen wat nodig is om je bestelling te maken en te overhandigen. Meer niet.</p>
       <h3>Wie?</h3><p>${esc(i.shopNaam)} wordt uitgebaat door ${esc(i.verkoper)} (particulier). Vragen? Stuur ${contact}.</p>
-      <h3>Welke gegevens?</h3><p>Je voornaam, je gsm-nummer, je voorstel voor de overhandiging, je opmerking, je tips voor de site (als je die geeft) en wat je bestelt.</p>
+      <h3>Welke gegevens?</h3><p>Je voornaam, je gsm-nummer, je e-mailadres (als je dat invult), je voorstel voor de overhandiging, je opmerking, je tips voor de site (als je die geeft) en wat je bestelt.</p>
       <h3>Waarvoor?</h3><p>Alleen om je bestelling af te handelen en de overhandiging af te spreken. We gebruiken je gegevens nooit voor reclame en verkopen ze aan niemand.</p>
-      <h3>Hoe?</h3><p>Bij het versturen gaat je bestelling via de dienst Web3Forms als e-mail naar ons. Andere partijen krijgen je gegevens niet.</p>
+      <h3>Hoe?</h3><p>Bij het versturen gaat je bestelling via de dienst Web3Forms als e-mail naar ons. Vul je je e-mailadres in, dan stuurt de dienst EmailJS je een bevestiging met je bestelling. Andere partijen krijgen je gegevens niet.</p>
       <h3>Hoe lang?</h3><p>We wissen je gegevens zodra je bestelling afgehandeld is, en uiterlijk 3 maanden na de overhandiging.</p>
       <h3>Cookies?</h3><p>Geen cookies en geen tracking. Je mandje wordt enkel in je eigen browser bewaard. Om te weten welke prints populair zijn, tellen we anoniem hoe vaak een pagina bekeken wordt met GoatCounter. Dat werkt zonder cookies en zonder je te volgen: we zien nooit wie je bent.</p>
       <h3>Jouw rechten</h3><p>Je mag je gegevens altijd inkijken, laten verbeteren of laten wissen: stuur ${contact}. Niet tevreden? Je kan terecht bij de Gegevensbeschermingsautoriteit (gegevensbeschermingsautoriteit.be).</p>
