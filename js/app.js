@@ -52,13 +52,13 @@ const productById = (id) => S.producten.find((p) => p.id === id);
 const dagen = () => S.inst.levertijdDagen || 5;
 const isVideo = (path) => /\.(mp4|webm|mov|m4v)$/i.test(path || '');
 const extraMedia = (p) => (Array.isArray(p.fotos) ? p.fotos.filter((f) => typeof f === 'string' && f) : []);
-const fmtCm = (n) => String(Math.round(n * 10) / 10).replace('.', ',');
-/** Afmetingen als tekst, bv. "12 × 8 × 3,5 cm (h × b × d)". Lege maten worden overgeslagen. */
+const fmtMm = (n) => String(Math.round(n * 10) / 10).replace('.', ',');
+/** Afmetingen als tekst, bv. "120 × 80 × 35 mm (h × b × d)". Lege maten worden overgeslagen. */
 export function sizeText(p) {
   const a = p.afmetingen || {};
   const parts = [['h', a.hoogte], ['b', a.breedte], ['d', a.diepte]].filter(([, v]) => typeof v === 'number' && v > 0);
   if (!parts.length) return p.formaat ? String(p.formaat) : '';
-  return `${parts.map(([, v]) => fmtCm(v)).join(' × ')} cm (${parts.map(([k]) => k).join(' × ')})`;
+  return `${parts.map(([, v]) => fmtMm(v)).join(' × ')} mm (${parts.map(([k]) => k).join(' × ')})`;
 }
 
 async function getRecolorer(p) {
@@ -243,7 +243,6 @@ async function viewProduct(id, itemKey) {
           <div class="pdp-price ${hasPrice(p) ? '' : 'ask'}">${priceText(p)}</div>
           <p class="pdp-desc">${esc(p.beschrijving)}</p>
           ${p.opmerking?.trim() ? `<p class="pdp-note">${esc(p.opmerking.trim())}</p>` : ''}
-          ${okLink(p.link) ? `<p><a class="pdp-link" href="${esc(p.link.trim())}" target="_blank" rel="noopener">Bekijk het model op Bambu Lab ↗</a></p>` : ''}
           <div class="chips">
             ${sizeText(p) ? `<span class="chip">📏 ${esc(sizeText(p))}</span>` : ''}
             <span class="chip">🎨 ${kiezen ? `${p.zones.length} ${p.zones.length === 1 ? 'onderdeel' : 'onderdelen'} in te kleuren` : 'kleuren zoals op de foto'}</span>

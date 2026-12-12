@@ -251,7 +251,7 @@ function tabPrints() {
     ${A.producten.map((p, i) => `
     <li class="adm-prod ${p.zichtbaar === false ? 'is-out' : ''}" data-i="${i}">
       <img data-thumb="${esc(p.foto)}" alt="" width="80" height="80">
-      <div class="adm-prod-info"><b>${esc(p.naam)}</b><span class="muted">${p.prijs > 0 ? C.euro(p.prijs) : 'prijs op aanvraag'} · ${p.kleurkeuze === false ? 'kleur vast' : p.zones.length + ' zones'}</span></div>
+      <div class="adm-prod-info"><b>${esc(p.naam)}</b><span class="muted">${p.prijs > 0 ? C.euro(p.prijs) : 'prijs op aanvraag'}${profit(p) ? ` · winst ${C.euro(profit(p).winst)} (${pct(profit(p).opVerkoop)})` : ''} · ${p.kleurkeuze === false ? 'kleur vast' : p.zones.length + ' zones'}</span></div>
       <label class="switch"><input type="checkbox" data-f="zichtbaar" ${p.zichtbaar !== false ? 'checked' : ''}><span class="slider" aria-hidden="true"></span><span class="switch-l">${p.zichtbaar !== false ? 'Zichtbaar' : 'Verborgen'}</span></label>
       <div class="adm-prod-btns">
         <button class="iconbtn" data-act="up" type="button" aria-label="Naar boven" ${i === 0 ? 'disabled' : ''}>↑</button>
@@ -437,6 +437,26 @@ async function openEditor(p) {
   }
 }
 
+/** Winst = verkoopprijs − productieprijs, in euro en in procent. */
+export function profit(d) {
+  const v = d.prijs > 0 ? d.prijs : null, k = d.productieprijs > 0 ? d.productieprijs : null;
+  if (v == null || k == null) return null;
+  const w = Math.round((v - k) * 100) / 100;
+  return { winst: w, opVerkoop: (w / v) * 100, opProductie: (w / k) * 100 };
+}
+const pct = (n) => n.toLocaleString('nl-BE', { maximumFractionDigits: 1 }) + '%';
+function profitHTML(d) {
+  const r = profit(d);
+  if (!r) return `💰 Winst: vul een verkoopprijs én een productieprijs in.`;
+  return `💰 Winst: ${C.euro(r.winst)} · ${pct(r.opVerkoop)} van de verkoopprijs · ${pct(r.opProductie)} bovenop de productieprijs`;
+}
+function updateProfit() {
+  const el = $('[data-profit]');
+  if (!el) return;
+  el.innerHTML = profitHTML(ED.d);
+  el.classList.toggle('neg', (profit(ED.d)?.winst ?? 0) < 0);
+}
+
 function zoneColor(id) { return ZONE_COLORS[(id - 1) % ZONE_COLORS.length]; }
 
 function drawEditor() {
@@ -483,13 +503,17 @@ function drawEditor() {
         <div class="panel">
           <div class="field"><label for="e-naam">Naam</label><input id="e-naam" data-d="naam" value="${esc(d.naam)}" maxlength="60"></div>
           <div class="field"><label for="e-besch">Korte beschrijving</label><textarea id="e-besch" data-d="beschrijving" maxlength="300">${esc(d.beschrijving)}</textarea></div>
-          <div class="field"><label for="e-prijs">Prijs (€) <span class="hint">leeg = op aanvraag</span></label><input id="e-prijs" type="number" min="0" step="0.5" data-d="prijs" value="${d.prijs > 0 ? d.prijs : ''}" style="max-width:160px"></div>
-          <fieldset class="field" style="border:0;padding:0;margin:0 0 14px"><legend style="font-weight:800;margin-bottom:6px">Afmetingen in cm <span class="hint">de koper ziet ze op de productpagina</span></legend>
+          <div class="ed-row2" style="grid-template-columns:1fr 1fr">
+            <div class="field"><label for="e-prijs">Verkoopprijs (€) <span class="hint">leeg = op aanvraag</span></label><input id="e-prijs" type="number" min="0" step="0.01" data-d="prijs" value="${d.prijs > 0 ? d.prijs : ''}"></div>
+            <div class="field"><label for="e-prod">Productieprijs (€) <span class="hint">koper ziet dit niet</span></label><input id="e-prod" type="number" min="0" step="0.01" data-d="productieprijs" value="${d.productieprijs > 0 ? d.productieprijs : ''}"></div>
+          </div>
+          <div class="ed-profit ${(profit(d)?.winst ?? 0) < 0 ? 'neg' : ''}" data-profit>${profitHTML(d)}</div>
+          <fieldset class="field" style="border:0;padding:0;margin:0 0 14px"><legend style="font-weight:800;margin-bottom:6px">Afmetingen in mm <span class="hint">de koper ziet ze op de productpagina</span></legend>
             <div class="ed-row3">
-              ${[['hoogte', 'Hoogte'], ['breedte', 'Breedte'], ['diepte', 'Diepte']].map(([k, l]) => `<label class="small">${l}<input type="number" min="0" step="0.1" inputmode="decimal" data-dim="${k}" value="${d.afmetingen?.[k] > 0 ? d.afmetingen[k] : ''}"></label>`).join('')}
+              ${[['hoogte', 'Hoogte'], ['breedte', 'Breedte'], ['diepte', 'Diepte']].map(([k, l]) => `<label class="small">${l}<input type="number" min="0" step="1" inputmode="decimal" data-dim="${k}" value="${d.afmetingen?.[k] > 0 ? d.afmetingen[k] : ''}"></label>`).join('')}
             </div>
           </fieldset>
-          <div class="field"><label for="e-link">Link naar het model op Bambu Lab <span class="hint">niet verplicht</span></label><input id="e-link" type="url" data-d="link" value="${esc(d.link || '')}" placeholder="https://makerworld.com/…" maxlength="300"></div>
+          <div class="field"><label for="e-link">Bambu Lab-link om te printen <span class="hint">komt alleen in de bestelmail, de koper ziet hem niet</span></label><input id="e-link" type="url" data-d="link" value="${esc(d.link || '')}" placeholder="https://makerworld.com/…" maxlength="300"></div>
           <div class="field"><label for="e-opm">Opmerking voor de koper <span class="hint">staat op de productpagina</span></label><textarea id="e-opm" data-d="opmerking" maxlength="600" placeholder="Bv. ongeveer 70 cm lang. Geen speelgoed voor kleine kinderen.">${esc(d.opmerking || '')}</textarea></div>
           <label class="check"><input type="checkbox" data-d="kleurkeuze" ${d.kleurkeuze !== false ? 'checked' : ''}> Koper mag zelf de kleuren kiezen</label>
           <label class="check"><input type="checkbox" data-d="zichtbaar" ${d.zichtbaar !== false ? 'checked' : ''}> Zichtbaar in de shop</label>
@@ -663,6 +687,7 @@ function edInput(e) {
   const el = e.target;
   if (el.dataset.d) {
     ED.d[el.dataset.d] = el.type === 'checkbox' ? el.checked : el.type === 'number' ? (el.value.trim() === '' ? null : Number(el.value)) : el.value;
+    if (el.dataset.d === 'prijs' || el.dataset.d === 'productieprijs') updateProfit();
   }
   if (el.dataset.dim) {
     const v = el.value.trim() === '' ? null : Number(el.value.replace(',', '.'));
@@ -781,13 +806,14 @@ function finishEditor() {
   const problems = [];
   if (!d.naam.trim()) problems.push('Geef de print een naam.');
   if (d.prijs != null && !(d.prijs >= 0)) problems.push('Vul een geldige prijs in, of laat het vak leeg voor "op aanvraag".');
+  if (d.productieprijs != null && !(d.productieprijs >= 0)) problems.push('Vul een geldige productieprijs in, of laat het vak leeg.');
   d.link = (d.link || '').trim();
   if (d.link && !/^https:\/\/\S+$/.test(d.link)) problems.push('De Bambu Lab-link moet met https:// beginnen.');
   d.opmerking = (d.opmerking || '').trim();
   for (const [k, l] of [['hoogte', 'hoogte'], ['breedte', 'breedte'], ['diepte', 'diepte']]) {
     const v = d.afmetingen[k];
     if (v == null) delete d.afmetingen[k];
-    else if (!(v > 0) || v > 1000) problems.push(`Vul een geldige ${l} in (in cm), of laat het vak leeg.`);
+    else if (!(v > 0) || v > 10000) problems.push(`Vul een geldige ${l} in (in mm), of laat het vak leeg.`);
     else d.afmetingen[k] = Math.round(v * 10) / 10;
   }
   if (!ED.photo) problems.push('Kies een foto.');
@@ -799,6 +825,7 @@ function finishEditor() {
   if (problems.length) { err.textContent = problems.join(' '); err.hidden = false; return; }
 
   d.naam = d.naam.trim(); d.prijs = d.prijs > 0 ? Math.round(d.prijs * 100) / 100 : null;
+  d.productieprijs = d.productieprijs > 0 ? Math.round(d.productieprijs * 100) / 100 : null;
   if (ED.isNew) d.id = uniqueId(d.naam, A.producten.map((p) => p.id));
   const stamp = Date.now().toString(36);
   if (ED.photoChanged) {
