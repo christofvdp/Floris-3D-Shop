@@ -4,14 +4,23 @@
  * Instellen: zie HANDLEIDING.md (zelfde map in de repository).
  */
 
+// ID van je Sheet: het stuk tussen /d/ en /edit in de link van de Sheet.
+// Leeg laten mag als je dit script via "Extensies → Apps Script" vanuit de Sheet zelf geopend hebt.
+var SHEET_ID = '';
+
 var TAB_VERKOPEN = 'Verkopen';
 var TAB_KLANTEN = 'Klanten';
 var KOLOMMEN = ['Datum', 'Bestelnr', 'Bron', 'Naam', 'Telefoon', 'E-mail', 'Product', 'Kleuren / details',
   'Aantal', 'Verkoopprijs', 'Montage', 'Productieprijs', 'Winst', 'Effectief verkocht', 'Opmerking'];
 
 /** Eén keer uitvoeren: maakt de tabbladen, kolommen, vinkjes en de klantenoverzicht-formule. */
+function boek() {
+  return SHEET_ID ? SpreadsheetApp.openById(SHEET_ID) : SpreadsheetApp.getActiveSpreadsheet();
+}
+
 function instellen() {
-  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var ss = boek();
+  if (!ss) throw new Error('Geen Sheet gevonden: vul SHEET_ID bovenaan in.');
   ss.setSpreadsheetLocale('nl_BE');
   ss.setSpreadsheetTimeZone('Europe/Brussels');
   var sh = ss.getSheetByName(TAB_VERKOPEN) || ss.insertSheet(TAB_VERKOPEN, 0);
@@ -46,8 +55,8 @@ function doPost(e) {
     var d = JSON.parse(e.postData.contents);
     var regels = (d.regels || []).slice(0, 30);
     if (!regels.length || !tekst(d.naam)) return antwoord('leeg');
-    var sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(TAB_VERKOPEN);
-    if (!sh) { instellen(); sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(TAB_VERKOPEN); }
+    var sh = boek().getSheetByName(TAB_VERKOPEN);
+    if (!sh) { instellen(); sh = boek().getSheetByName(TAB_VERKOPEN); }
     var datum = d.datum ? new Date(d.datum + 'T12:00:00') : new Date();
     if (isNaN(datum)) datum = new Date();
     var bron = d.bron === 'manueel' ? 'manueel' : 'website';

@@ -102,6 +102,16 @@ async function commitFiles(files, deletes, message) {
   await gh(`/git/refs/heads/${br}`, { method: 'PATCH', body: { sha: c.sha } });
 }
 
+/** Foto's die de iPhone-opdracht in img/inbox/ zette (nog geen print). */
+const INBOX = 'img/inbox';
+async function readInbox() {
+  try {
+    const list = await gh(`/contents/${INBOX}?ref=${C.CONFIG.github.branch}`);
+    return (Array.isArray(list) ? list : []).filter((f) => f.type === 'file' && /\.(jpe?g|png|webp|heic)$/i.test(f.name))
+      .map((f) => f.path).sort().reverse();
+  } catch { return []; }
+}
+
 /* ================= Schermen: instellen & ontgrendelen ================= */
 function drawSetup() {
   root.innerHTML = `
@@ -168,12 +178,12 @@ function drawUnlock() {
 async function drawLoad() {
   root.innerHTML = `<div class="loading" role="status"><span class="spinner"></span> Gegevens ophalen…</div>`;
   try {
-    const [k, p, i] = await Promise.all([readJSON('data/kleuren.json'), readJSON('data/producten.json'), readJSON('data/instellingen.json')]);
+    const [k, p, i, inbox] = await Promise.all([readJSON('data/kleuren.json'), readJSON('data/producten.json'), readJSON('data/instellingen.json'), readInbox()]);
     A = {
       kleuren: k.kleuren, producten: p.producten, inst: i,
       dirty: new Set(), pending: new Map(), deletes: new Set(), blobs: new Map(),
       saved: new Set(p.producten.flatMap((x) => [x.foto, x.masker, ...(x.fotos || [])])),
-      tab: 'kleuren',
+      tab: 'kleuren', inbox,
     };
     drawDash();
   } catch (e) {
@@ -248,8 +258,27 @@ function tabColors() {
 }
 
 /* ----- Prints ----- */
+function inboxHTML() {
+  const list = A.inbox.filter((path) => !A.deletes.has(path));
+  if (!list.length) return '';
+  return `<div class="panel inbox">
+    <h3>📥 Nieuwe foto's (${list.length})</h3>
+    <p class="muted small">Gemaakt met de Opdracht op je gsm. Maak er een print van (die staat eerst verborgen), of wis de foto.</p>
+    <ul class="inbox-list">${list.map((path) => `<li data-path="${esc(path)}">
+      <img data-thumb="${esc(path)}" alt="" width="120" height="120">
+      <span class="muted small">${esc(inboxDate(path))}</span>
+      <button class="btn small" data-act="inbox-use" type="button">Maak er een print van</button>
+      <button class="linkbtn" data-act="inbox-del" type="button">Wissen</button>
+    </li>`).join('')}</ul>
+  </div>`;
+}
+function inboxDate(path) {
+  const m = path.match(/(\d{4})(\d{2})(\d{2})[-_ ]?(\d{2})(\d{2})/);
+  return m ? `${m[3]}/${m[2]}/${m[1]} ${m[4]}:${m[5]}` : path.split('/').pop();
+}
+
 function tabPrints() {
-  return `
+  return `${inboxHTML()}
   <p class="muted">De volgorde hier is ook de volgorde in de shop.</p>
   <ul class="adm-prods">
     ${A.producten.map((p, i) => `
@@ -467,6 +496,10 @@ function onClick(e) {
     if (!confirm(`"${p.naam}" definitief verwijderen? (Verbergen kan ook.)`)) return;
     dropFile(p.foto); dropFile(p.masker); (p.fotos || []).forEach(dropFile);
     A.producten.splice(i, 1); markDirty('producten'); drawDash();
+  } else if (act === 'inbox-use' || act === 'inbox-del') {
+    const path = e.target.closest('[data-path]').dataset.path;
+    if (act === 'inbox-del') { if (!confirm('Deze foto wissen?')) return; A.deletes.add(path); refreshSaveBar(); drawDash(); }
+    else openEditor(null, path);
   } else if (act === 'edit') openEditor(A.producten[i]);
   else if (act === 'new-prod') openEditor(null);
 }
@@ -499,6 +532,7 @@ async function save() {
     await commitFiles(files, [...A.deletes], `Beheer: ${what || 'wijzigingen'} bijgewerkt`);
     for (const path of A.pending.keys()) A.saved.add(path);
     for (const path of A.deletes) A.saved.delete(path);
+    A.inbox = A.inbox.filter((path) => !A.deletes.has(path));
     A.dirty.clear(); A.pending.clear(); A.deletes.clear();
     C.setData({ kleuren: clone(A.kleuren), producten: clone(A.producten), inst: clone(A.inst) });
     drawDash();
@@ -513,8 +547,9 @@ async function save() {
 }
 
 /* ================= Print-editor met kleurzones ================= */
-async function openEditor(p) {
+async function openEditor(p, inboxPath = null) {
   ED = {
+    inboxPath,
     isNew: !p,
     orig: p,
     d: p ? clone(p) : { id: '', naam: '', beschrijving: '', formaat: '', afmetingen: {}, prijs: null, productieprijs: null, gram: null, printuren: null, platen: 1, montage: false, zichtbaar: true, kleurkeuze: true, link: '', opmerking: '', foto: '', masker: '', fotos: [], zones: [] },
@@ -533,6 +568,11 @@ async function openEditor(p) {
       ED.brush = ED.d.zones[0]?.id ?? 0;
       drawEditor();
     } catch (e) { C.toast('Foto kon niet geladen worden: ' + esc(e.message)); }
+  } else if (inboxPath) {
+    ED.d.zichtbaar = false;
+    drawEditor();
+    try { await newPhoto(await (await readRaw(inboxPath)).blob()); }
+    catch (e) { C.toast('Foto kon niet geladen worden: ' + esc(e.message)); }
   }
 }
 
@@ -1010,6 +1050,7 @@ function finishEditor() {
     A.pending.set(path, { dataURL: m.dataURL });
     return path;
   });
+  if (ED.inboxPath) A.deletes.add(ED.inboxPath); // foto zit nu bij de print: uit de inbox halen
   if (ED.isNew) A.producten.push(d);
   else A.producten[A.producten.indexOf(ED.orig)] = d;
   A.dirty.add('producten');
