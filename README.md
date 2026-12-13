@@ -117,3 +117,9 @@ het zonenummer × 30 is (0 = niet inkleurbaar).
 - Definitieve naam en logo
 - Eigen domeinnaam
 - 3D-viewer om prints rond te draaien
+
+## Prijsberekening en klantenlijst
+
+- **Rekensleutel** (beheer → Instellingen): filamentprijs, extra filament (%), kost per printuur, prijs per extra plaat, montage en winstmarge. Hiermee rekent het beheer de productieprijs van elke print uit.
+- **Printgegevens** (beheer → print bewerken): lees een geslicede Bambu Studio-file (`.3mf`) in, dan worden gram, printuren en aantal platen automatisch ingevuld. Vink "Moet gemonteerd worden" aan als de koper moet kunnen kiezen tussen zelf monteren (gratis) of Floris laten monteren.
+- **Klantenlijst**: klantgegevens horen niet in deze openbare repository. Bestellingen en manuele verkopen (beheer → 🧾 Verkoop) gaan naar een privé Google Sheet. Instellen: [docs/google-sheet/HANDLEIDING.md](docs/google-sheet/HANDLEIDING.md).

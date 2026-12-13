@@ -2,6 +2,9 @@
 // Wijzigingen worden met één klik in de GitHub-repository opgeslagen; GitHub Pages zet ze daarna online.
 import { loadImage, imageData, decodeLabels, encodeLabels, Recolorer, choicesFor, hexToRgb, isLight, MAX_ZONES } from './recolor.js';
 import { detectZones, toLab } from './zones.js';
+import { read3mf } from './bambu.js';
+import { berekenPrijs, rekensleutel, montagePrijs } from './prijs.js';
+import { naarKlantenlijst, klantenlijstActief } from './klantenlijst.js';
 
 const VAULT_KEY = 'f3d-beheer-sleutel';
 const ZONE_COLORS = ['#EF4444', '#3B6CFF', '#FFC93C', '#22C7A9', '#8B5CF6', '#FF8A3D', '#00B3FF', '#9BE15D'];
@@ -190,13 +193,14 @@ function drawDash() {
       <div class="adm-top-btns"><a class="btn small alt" href="#/">Bekijk shop</a><button class="btn small alt" data-act="lock" type="button">🔒 Vergrendel</button></div>
     </div>
     <div class="tabs" role="tablist">
-      ${[['kleuren', '🎨 Kleuren'], ['prints', '🧩 Prints'], ['instellingen', '⚙️ Instellingen']].map(([id, l]) =>
+      ${[['kleuren', '🎨 Kleuren'], ['prints', '🧩 Prints'], ['verkoop', '🧾 Verkoop'], ['instellingen', '⚙️ Instellingen']].map(([id, l]) =>
         `<button class="tab" role="tab" aria-selected="${t === id}" data-tab="${id}" type="button">${l}</button>`).join('')}
     </div>
-    <div class="tabpanel">${t === 'kleuren' ? tabColors() : t === 'prints' ? tabPrints() : tabSettings()}</div>
+    <div class="tabpanel">${t === 'kleuren' ? tabColors() : t === 'prints' ? tabPrints() : t === 'verkoop' ? tabSale() : tabSettings()}</div>
   </div>
   ${saveBar()}`;
   if (t === 'prints') loadThumbs();
+  if (t === 'verkoop') fillSale();
   root.onsubmit = onSubmit; root.onclick = onClick; root.oninput = onInput; root.onchange = onChange;
 }
 
@@ -251,7 +255,7 @@ function tabPrints() {
     ${A.producten.map((p, i) => `
     <li class="adm-prod ${p.zichtbaar === false ? 'is-out' : ''}" data-i="${i}">
       <img data-thumb="${esc(p.foto)}" alt="" width="80" height="80">
-      <div class="adm-prod-info"><b>${esc(p.naam)}</b><span class="muted">${p.prijs > 0 ? C.euro(p.prijs) : 'prijs op aanvraag'}${profit(p) ? ` · winst ${C.euro(profit(p).winst)} (${pct(profit(p).opProductie)})` : ''} · ${p.kleurkeuze === false ? 'kleur vast' : p.zones.length + ' zones'}</span></div>
+      <div class="adm-prod-info"><b>${esc(p.naam)}</b><span class="muted">${p.prijs > 0 ? C.euro(p.prijs) : 'prijs op aanvraag'}${profit(p) ? ` · winst ${C.euro(profit(p).winst)} (${pct(profit(p).opProductie)})` : ''} · ${p.kleurkeuze === false ? 'kleur vast' : p.zones.length + ' zones'}${p.montage ? ' · 🔧 montage' : ''}${p.gram > 0 || p.printuren > 0 ? '' : ' · <span class="warn-inline">printgegevens ontbreken</span>'}</span></div>
       <label class="switch"><input type="checkbox" data-f="zichtbaar" ${p.zichtbaar !== false ? 'checked' : ''}><span class="slider" aria-hidden="true"></span><span class="switch-l">${p.zichtbaar !== false ? 'Zichtbaar' : 'Verborgen'}</span></label>
       <div class="adm-prod-btns">
         <button class="iconbtn" data-act="up" type="button" aria-label="Naar boven" ${i === 0 ? 'disabled' : ''}>↑</button>
@@ -280,6 +284,68 @@ async function loadThumbs() {
   }
 }
 
+/* ----- Verkoop (manueel toevoegen aan de privé klantenlijst) ----- */
+function tabSale() {
+  if (!klantenlijstActief()) return `<div class="panel"><h3>Klantenlijst nog niet gekoppeld</h3>
+    <p>Bestellingen via de site en verkopen die je hier toevoegt komen in een <b>privé Google Sheet</b>, niet op de openbare site.
+    Die koppeling is nog niet ingesteld: volg de handleiding <code>docs/google-sheet/HANDLEIDING.md</code> in de repository en vul daarna <code>klantenlijstUrl</code> in <code>js/config.js</code> in.</p></div>`;
+  const today = new Date().toISOString().slice(0, 10);
+  return `
+  <p class="muted">Verkocht buiten de website (op een feest, mondeling…)? Vul het hier in. Het komt in je privé Google Sheet, samen met de bestellingen van de site. Daar vink je ook aan wat effectief verkocht is.</p>
+  <form class="panel adm-settings" data-form="sale" autocomplete="off">
+    <div class="ed-row2" style="grid-template-columns:1fr 1fr">
+      <div class="field"><label for="v-datum">Datum</label><input id="v-datum" name="datum" type="date" value="${today}" required></div>
+      <div class="field"><label for="v-naam">Naam klant</label><input id="v-naam" name="naam" required maxlength="80"></div>
+      <div class="field"><label for="v-tel">Telefoon <span class="hint">niet verplicht</span></label><input id="v-tel" name="telefoon" type="tel" maxlength="20"></div>
+      <div class="field"><label for="v-mail">E-mail <span class="hint">niet verplicht</span></label><input id="v-mail" name="email" type="email" maxlength="120"></div>
+    </div>
+    <div class="field"><label for="v-prod">Print</label><select id="v-prod" name="product" data-sale="product">
+      ${A.producten.map((p) => `<option value="${esc(p.id)}">${esc(p.naam)}</option>`).join('')}<option value="">Iets anders…</option></select></div>
+    <div class="field" data-sale-other hidden><label for="v-anders">Wat?</label><input id="v-anders" name="anders" maxlength="80"></div>
+    <div class="ed-row3">
+      <label class="small">Aantal<input name="aantal" type="number" min="1" max="99" step="1" value="1" required></label>
+      <label class="small">Verkoopprijs per stuk (€)<input name="prijs" type="number" min="0" step="0.01" data-sale="prijs"></label>
+      <label class="small">Productieprijs per stuk (€)<input name="productie" type="number" min="0" step="0.01" data-sale="productie"></label>
+    </div>
+    <label class="check" data-sale-montage><input type="checkbox" name="montage"> Floris monteert (+${C.euro(montagePrijs(A.inst))} per stuk)</label>
+    <div class="field"><label for="v-kleur">Kleuren <span class="hint">niet verplicht</span></label><input id="v-kleur" name="kleuren" maxlength="200"></div>
+    <div class="field"><label for="v-opm">Opmerking <span class="hint">niet verplicht</span></label><input id="v-opm" name="opmerking" maxlength="300"></div>
+    <label class="check"><input type="checkbox" name="verkocht" checked> Effectief verkocht</label>
+    <button class="btn big wide" type="submit">Toevoegen aan klantenlijst</button>
+  </form>`;
+}
+function fillSale() {
+  const f = $('[data-form="sale"]'); if (!f) return;
+  const p = A.producten.find((x) => x.id === f.product.value);
+  $('[data-sale-other]').hidden = !!p;
+  $('[data-sale-montage]').hidden = !!p && !p.montage;
+  if (!p?.montage && p) f.montage.checked = false;
+  f.prijs.value = p?.prijs > 0 ? p.prijs : '';
+  f.productie.value = p?.productieprijs > 0 ? p.productieprijs : '';
+}
+async function submitSale(form) {
+  const f = Object.fromEntries(new FormData(form));
+  const p = A.producten.find((x) => x.id === f.product);
+  const naamProd = p ? p.naam : (f.anders || '').trim();
+  if (!f.naam.trim() || !naamProd) { C.toast('Vul minstens de naam van de klant en de print in.'); return; }
+  const n = Math.max(1, Math.round(Number(f.aantal) || 1));
+  const num = (v) => (String(v).trim() === '' ? null : Math.round(Number(v) * n * 100) / 100);
+  const btn = $('button[type=submit]', form);
+  btn.disabled = true; btn.innerHTML = '<span class="spinner"></span> Versturen…';
+  try {
+    await naarKlantenlijst({
+      bron: 'manueel', bestelnr: '', datum: f.datum, naam: f.naam.trim(), telefoon: (f.telefoon || '').trim(), email: (f.email || '').trim(),
+      opmerking: (f.opmerking || '').trim(), verkocht: !!f.verkocht,
+      regels: [{ product: naamProd, kleuren: (f.kleuren || '').trim(), aantal: n, verkoopprijs: num(f.prijs), montage: f.montage ? Math.round(montagePrijs(A.inst) * n * 100) / 100 : 0, productieprijs: num(f.productie) }],
+    });
+    C.toast('✅ Verstuurd naar je klantenlijst. Kijk even in je Google Sheet.', 5000);
+    form.reset(); form.datum.value = new Date().toISOString().slice(0, 10); fillSale();
+  } catch (e) {
+    C.toast('Versturen mislukt (geen internet?). Probeer opnieuw.');
+  }
+  btn.disabled = false; btn.textContent = 'Toevoegen aan klantenlijst';
+}
+
 /* ----- Instellingen ----- */
 function tabSettings() {
   const i = A.inst;
@@ -294,11 +360,36 @@ function tabSettings() {
     ${f('verkoper', 'Naam verkoper', 'staat onderaan bij de kleine lettertjes')}
     ${f('contactEmail', 'Contact-e-mail', 'verplicht volgens de wet: komt onderaan de site', 'email')}
   </div>
+  <div class="panel adm-settings" style="margin-top:20px">
+    <h3>🧮 Rekensleutel</h3>
+    <p class="muted small">Hiermee rekent het beheer de productieprijs van elke print uit (gram, printuren en platen staan bij de print zelf). Pas je hier iets aan, dan worden alle productieprijzen meteen herberekend. Verkoopprijzen veranderen niet vanzelf.</p>
+    ${rkField('filamentPerKg', 'Filamentprijs (€ per kg)', '0.01')}
+    ${rkField('filamentToeslag', 'Extra filament (%)', '1', 'voor filamentwissels en mislukte prints')}
+    ${rkField('kostPerUur', 'Kost per printuur (€)', '0.01', 'stroom en slijtage van de printer')}
+    ${rkField('extraPlaat', 'Per extra plaat (€)', '0.01', 'de eerste plaat is gratis')}
+    ${rkField('montage', 'Montage door Floris (€ per stuk)', '0.01', 'de koper kiest dit zelf bij het bestellen')}
+    ${rkField('marge', 'Winstmarge voor de voorgestelde prijs (%)', '1', 'bovenop de productieprijs')}
+  </div>
   <div class="panel" style="margin-top:20px">
     <h3>Beveiliging</h3>
     <p class="muted">De GitHub-sleutel staat versleuteld op dit toestel. Nieuwe sleutel of code? Wis hem hier en stel opnieuw in.</p>
     <button class="btn small alt" data-act="forget" type="button">Sleutel op dit toestel wissen</button>
   </div>`;
+}
+
+function rkField(k, label, step, hint = '') {
+  const v = rekensleutel(A.inst)[k];
+  return `<div class="field"><label for="rk-${k}">${label} ${hint ? `<span class="hint">${hint}</span>` : ''}</label>
+    <input id="rk-${k}" type="number" min="0" step="${step}" inputmode="decimal" data-rk="${k}" value="${v}"></div>`;
+}
+/** Alle productieprijzen herberekenen na een wijziging in de rekensleutel. */
+function recalcAll() {
+  let changed = false;
+  for (const p of A.producten) {
+    const r = berekenPrijs(p, A.inst);
+    if (r && r.productie !== p.productieprijs) { p.productieprijs = r.productie; changed = true; }
+  }
+  if (changed) markDirty('producten');
 }
 
 /* ----- Gebeurtenissen ----- */
@@ -307,6 +398,12 @@ function onInput(e) {
   if (el.dataset.s) {
     A.inst[el.dataset.s] = el.type === 'number' ? Math.max(1, Number(el.value) || 1) : el.value;
     markDirty('inst');
+  }
+  if (el.dataset.rk) {
+    const n = Number(String(el.value).replace(',', '.'));
+    if (el.value.trim() === '' || !(n >= 0)) return;
+    A.inst.rekensleutel = { ...rekensleutel(A.inst), [el.dataset.rk]: n };
+    markDirty('inst'); recalcAll();
   }
   const row = el.closest('.adm-color');
   if (row && (el.dataset.f === 'naam' || el.dataset.f === 'hex')) {
@@ -319,6 +416,7 @@ function onInput(e) {
 
 function onChange(e) {
   const el = e.target;
+  if (el.dataset.sale === 'product') { fillSale(); return; }
   const row = el.closest('.adm-color');
   if (row && (el.dataset.f === 'type' || el.dataset.f === 'voorraad')) {
     const k = A.kleuren[row.dataset.i];
@@ -335,6 +433,7 @@ function onChange(e) {
 
 function onSubmit(e) {
   e.preventDefault();
+  if (e.target.dataset.form === 'sale') { submitSale(e.target); return; }
   if (e.target.dataset.form === 'add-color') {
     const f = Object.fromEntries(new FormData(e.target));
     const naam = f.naam.trim(); if (!naam) return;
@@ -418,7 +517,7 @@ async function openEditor(p) {
   ED = {
     isNew: !p,
     orig: p,
-    d: p ? clone(p) : { id: '', naam: '', beschrijving: '', formaat: '', afmetingen: {}, prijs: null, zichtbaar: true, kleurkeuze: true, link: '', opmerking: '', foto: '', masker: '', fotos: [], zones: [] },
+    d: p ? clone(p) : { id: '', naam: '', beschrijving: '', formaat: '', afmetingen: {}, prijs: null, productieprijs: null, gram: null, printuren: null, platen: 1, montage: false, zichtbaar: true, kleurkeuze: true, link: '', opmerking: '', foto: '', masker: '', fotos: [], zones: [] },
     media: (p?.fotos || []).map((path) => ({ path, video: isVideo(path) })),
     w: 0, h: 0, photo: null, photoURL: null, labels: null, photoChanged: false, maskChanged: false,
     view: 'zones', brush: 1, size: 18, undo: [], bgTol: 12, mergeTol: 12, preview: null,
@@ -455,6 +554,27 @@ function updateProfit() {
   if (!el) return;
   el.innerHTML = profitHTML(ED.d);
   el.classList.toggle('neg', (profit(ED.d)?.winst ?? 0) < 0);
+}
+
+function calcHTML(d) {
+  const r = berekenPrijs(d, A.inst);
+  if (!r) return `Vul gram en/of printuren in (of lees een .3mf-bestand in), dan rekent het beheer de productieprijs uit.`;
+  const k = rekensleutel(A.inst);
+  return `<div class="calc-lines">
+      <span>Filament: ${r.gramMetMarge} g (incl. ${k.filamentToeslag}%) × ${C.euro(k.filamentPerKg)}/kg</span><b>${C.euro(r.filament)}</b>
+      <span>Printtijd: ${(d.printuren || 0).toLocaleString('nl-BE')} u × ${C.euro(k.kostPerUur)}</span><b>${C.euro(r.printtijd)}</b>
+      <span>Extra platen: ${r.platen - 1} × ${C.euro(k.extraPlaat)}</span><b>${C.euro(r.extraPlaten)}</b>
+      <span><b>Productieprijs</b></span><b>${C.euro(r.productie)}</b>
+      <span>Voorgestelde verkoopprijs (+${k.marge}%)</span><b>${C.euro(r.voorstel)}</b>
+    </div>
+    <button class="btn small mint" data-ed="use-voorstel" type="button">Voorstel als verkoopprijs gebruiken</button>`;
+}
+/** Specs gewijzigd: productieprijs herberekenen en tonen. */
+function updateCalc() {
+  const r = berekenPrijs(ED.d, A.inst);
+  if (r) { ED.d.productieprijs = r.productie; const el = $('#e-prod'); if (el) el.value = r.productie; }
+  const box = $('[data-calc]'); if (box) box.innerHTML = calcHTML(ED.d);
+  updateProfit();
 }
 
 function zoneColor(id) { return ZONE_COLORS[(id - 1) % ZONE_COLORS.length]; }
@@ -503,9 +623,22 @@ function drawEditor() {
         <div class="panel">
           <div class="field"><label for="e-naam">Naam</label><input id="e-naam" data-d="naam" value="${esc(d.naam)}" maxlength="60"></div>
           <div class="field"><label for="e-besch">Korte beschrijving</label><textarea id="e-besch" data-d="beschrijving" maxlength="300">${esc(d.beschrijving)}</textarea></div>
+          <fieldset class="ed-specs">
+            <legend>🧮 Printgegevens en prijsberekening</legend>
+            <label class="btn small alt">📂 Geslicede Bambu-file inlezen (.3mf)<input type="file" accept=".3mf" data-ed="3mf" hidden></label>
+            <p class="muted small" data-3mfinfo>Slice in Bambu Studio alle platen en exporteer ze ("Alle geslicede platen exporteren"). Gram, printuren en platen worden dan automatisch ingevuld.</p>
+            <div class="ed-row3">
+              <label class="small">Gram filament <span class="hint">zonder marge</span><input type="number" min="0" step="0.1" inputmode="decimal" data-d="gram" value="${d.gram > 0 ? d.gram : ''}"></label>
+              <label class="small">Printuren<input type="number" min="0" step="0.01" inputmode="decimal" data-d="printuren" value="${d.printuren > 0 ? d.printuren : ''}"></label>
+              <label class="small">Aantal platen<input type="number" min="1" step="1" inputmode="numeric" data-d="platen" value="${d.platen > 0 ? d.platen : ''}" placeholder="1"></label>
+            </div>
+            <label class="check"><input type="checkbox" data-d="montage" ${d.montage ? 'checked' : ''}> Moet gemonteerd worden</label>
+            <p class="muted small" style="margin:-6px 0 0">Aangevinkt: de koper kiest zelf monteren (gratis) of Floris monteert (+${C.euro(montagePrijs(A.inst))} per stuk).</p>
+            <div class="ed-calc" data-calc>${calcHTML(d)}</div>
+          </fieldset>
           <div class="ed-row2" style="grid-template-columns:1fr 1fr">
             <div class="field"><label for="e-prijs">Verkoopprijs (€) <span class="hint">leeg = op aanvraag</span></label><input id="e-prijs" type="number" min="0" step="0.01" data-d="prijs" value="${d.prijs > 0 ? d.prijs : ''}"></div>
-            <div class="field"><label for="e-prod">Productieprijs (€) <span class="hint">koper ziet dit niet</span></label><input id="e-prod" type="number" min="0" step="0.01" data-d="productieprijs" value="${d.productieprijs > 0 ? d.productieprijs : ''}"></div>
+            <div class="field"><label for="e-prod">Productieprijs (€) <span class="hint">wordt berekend uit de printgegevens; koper ziet dit niet</span></label><input id="e-prod" type="number" min="0" step="0.01" data-d="productieprijs" value="${d.productieprijs > 0 ? d.productieprijs : ''}"></div>
           </div>
           <div class="ed-profit ${(profit(d)?.winst ?? 0) < 0 ? 'neg' : ''}" data-profit>${profitHTML(d)}</div>
           <fieldset class="field" style="border:0;padding:0;margin:0 0 14px"><legend style="font-weight:800;margin-bottom:6px">Afmetingen in mm <span class="hint">de koper ziet ze op de productpagina</span></legend>
@@ -688,6 +821,7 @@ function edInput(e) {
   if (el.dataset.d) {
     ED.d[el.dataset.d] = el.type === 'checkbox' ? el.checked : el.type === 'number' ? (el.value.trim() === '' ? null : Number(el.value)) : el.value;
     if (el.dataset.d === 'prijs' || el.dataset.d === 'productieprijs') updateProfit();
+    if (['gram', 'printuren', 'platen'].includes(el.dataset.d)) updateCalc();
   }
   if (el.dataset.dim) {
     const v = el.value.trim() === '' ? null : Number(el.value.replace(',', '.'));
@@ -703,8 +837,9 @@ function edInput(e) {
 
 async function edChange(e) {
   const el = e.target;
-  if (el.dataset.d === 'zichtbaar' || el.dataset.d === 'kleurkeuze') ED.d[el.dataset.d] = el.checked;
+  if (el.dataset.d === 'zichtbaar' || el.dataset.d === 'kleurkeuze' || el.dataset.d === 'montage') ED.d[el.dataset.d] = el.checked;
   if (el.dataset.ed === 'file' && el.files[0]) return newPhoto(el.files[0]);
+  if (el.dataset.ed === '3mf' && el.files[0]) return load3mf(el.files[0], el);
   if (el.dataset.ed === 'media' && el.files.length) return addMedia([...el.files]);
   const zEl = el.closest('.ed-zone');
   if (!zEl) return;
@@ -751,7 +886,27 @@ function edClick(e) {
     if (act === 'm-del') { if (!confirm('Deze foto of dit filmpje weghalen?')) return; ED.media.splice(i, 1); }
     else { const j = act === 'm-left' ? i - 1 : i + 1; [ED.media[i], ED.media[j]] = [ED.media[j], ED.media[i]]; }
     drawEditor();
+  } else if (act === 'use-voorstel') {
+    const r = berekenPrijs(ED.d, A.inst);
+    if (!r) return;
+    ED.d.prijs = r.voorstel; $('#e-prijs').value = r.voorstel; updateProfit();
+    C.toast(`Verkoopprijs ingesteld op ${C.euro(r.voorstel)}`);
   } else if (act === 'done') finishEditor();
+}
+
+async function load3mf(file, input) {
+  const info = $('[data-3mfinfo]');
+  info.textContent = 'Bestand inlezen…';
+  try {
+    const r = await read3mf(file);
+    Object.assign(ED.d, { gram: r.gram, printuren: r.printuren, platen: r.platen });
+    for (const k of ['gram', 'printuren', 'platen']) { const el = $(`[data-d="${k}"]`); if (el) el.value = ED.d[k]; }
+    info.innerHTML = `✅ Ingelezen uit <b>${esc(file.name)}</b>: ${r.platen} ${r.platen === 1 ? 'plaat' : 'platen'}, ${r.gram} g, ${r.printuren.toLocaleString('nl-BE')} u${r.filament.length ? ' · ' + esc(r.filament.join(', ')) : ''}.${r.geslicedePlaten < r.platen ? ` <b>Let op:</b> maar ${r.geslicedePlaten} van de ${r.platen} platen zijn geslicet.` : ''}`;
+    updateCalc();
+  } catch (e) {
+    info.innerHTML = `<span class="err">${esc(e.message)}</span>`;
+  }
+  input.value = '';
 }
 
 /** Zones opnieuw nummeren 1..n (in volgorde van de lijst). */
@@ -807,6 +962,9 @@ function finishEditor() {
   if (!d.naam.trim()) problems.push('Geef de print een naam.');
   if (d.prijs != null && !(d.prijs >= 0)) problems.push('Vul een geldige prijs in, of laat het vak leeg voor "op aanvraag".');
   if (d.productieprijs != null && !(d.productieprijs >= 0)) problems.push('Vul een geldige productieprijs in, of laat het vak leeg.');
+  if (d.gram != null && !(d.gram >= 0)) problems.push('Vul een geldig aantal gram in.');
+  if (d.printuren != null && !(d.printuren >= 0)) problems.push('Vul geldige printuren in.');
+  if (d.platen != null && !(d.platen >= 1)) problems.push('Het aantal platen moet minstens 1 zijn.');
   d.link = (d.link || '').trim();
   if (d.link && !/^https:\/\/\S+$/.test(d.link)) problems.push('De Bambu Lab-link moet met https:// beginnen.');
   d.opmerking = (d.opmerking || '').trim();
@@ -826,6 +984,10 @@ function finishEditor() {
 
   d.naam = d.naam.trim(); d.prijs = d.prijs > 0 ? Math.round(d.prijs * 100) / 100 : null;
   d.productieprijs = d.productieprijs > 0 ? Math.round(d.productieprijs * 100) / 100 : null;
+  d.gram = d.gram > 0 ? Math.round(d.gram * 10) / 10 : null;
+  d.printuren = d.printuren > 0 ? Math.round(d.printuren * 100) / 100 : null;
+  d.platen = d.platen >= 1 ? Math.round(d.platen) : 1;
+  d.montage = !!d.montage;
   if (ED.isNew) d.id = uniqueId(d.naam, A.producten.map((p) => p.id));
   const stamp = Date.now().toString(36);
   if (ED.photoChanged) {

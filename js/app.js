@@ -1,5 +1,7 @@
 import { CONFIG } from './config.js';
 import { loadProduct, choicesFor, isLight } from './recolor.js';
+import { montagePrijs } from './prijs.js';
+import { naarKlantenlijst } from './klantenlijst.js';
 
 /* ================= Hulpjes ================= */
 const $ = (sel, el = document) => el.querySelector(sel);
@@ -83,10 +85,10 @@ export const cart = {
   load() { try { this.items = JSON.parse(localStorage.getItem(CART_KEY)) || []; } catch { this.items = []; } },
   save() { localStorage.setItem(CART_KEY, JSON.stringify(this.items)); updateBadge(); },
   count() { return this.items.reduce((a, i) => a + i.aantal, 0); },
-  add(productId, kleuren, aantal) {
-    const same = this.items.find((i) => i.productId === productId && JSON.stringify(i.kleuren) === JSON.stringify(kleuren));
+  add(productId, kleuren, aantal, montage = false) {
+    const same = this.items.find((i) => i.productId === productId && JSON.stringify(i.kleuren) === JSON.stringify(kleuren) && !!i.montage === !!montage);
     if (same) same.aantal = Math.min(20, same.aantal + aantal);
-    else this.items.push({ key: Math.random().toString(36).slice(2, 9), productId, kleuren, aantal });
+    else this.items.push({ key: Math.random().toString(36).slice(2, 9), productId, kleuren, aantal, montage: !!montage });
     this.save();
   },
   clear() { this.items = []; this.save(); },
@@ -112,6 +114,15 @@ function checkItem(item) {
   }
   return { p, ok: problems.length === 0, msg: problems.length ? 'Oei: ' + problems.join(', ') + '. Kies een andere kleur.' : '' };
 }
+
+/** Prijs van een mandje-regel: print (null = op aanvraag) + montage door Floris (als gekozen en nodig). */
+const wilMontage = (it, p) => !!(p?.montage && it.montage);
+function linePrice(it, p) {
+  const print = hasPrice(p) ? p.prijs * it.aantal : null;
+  const montage = wilMontage(it, p) ? montagePrijs(S.inst) * it.aantal : 0;
+  return { print, montage, totaal: (print || 0) + montage };
+}
+const montageText = (it, p) => (!p?.montage ? '' : wilMontage(it, p) ? `Floris monteert (+${euro(montagePrijs(S.inst))}/stuk)` : 'Zelf monteren');
 
 /* ================= Toast ================= */
 let toastT;
@@ -213,6 +224,7 @@ async function viewProduct(id, itemKey) {
   const sel = defaultSelection(p);
   if (editing) for (const z of p.zones) { const k = S.byColor[editing.kleuren[z.id]]; if (k && k.voorraad) sel[z.id] = k.id; }
   let qty = editing ? editing.aantal : 1;
+  let montage = editing ? !!editing.montage : false;
   const idx = visibleProducts().indexOf(p);
   const kiezen = colorOn(p);
   const available = !kiezen || stock.length > 0;
@@ -247,11 +259,17 @@ async function viewProduct(id, itemKey) {
             ${sizeText(p) ? `<span class="chip">📏 ${esc(sizeText(p))}</span>` : ''}
             <span class="chip">🎨 ${kiezen ? `${p.zones.length} ${p.zones.length === 1 ? 'onderdeel' : 'onderdelen'} in te kleuren` : 'kleuren zoals op de foto'}</span>
             <span class="chip">⏱️ klaar binnen ±${dagen()} dagen</span>
+            ${p.montage ? `<span class="chip">🔧 moet nog in elkaar gezet worden</span>` : ''}
           </div>
           ${!kiezen ? `<p class="sw-tip">Deze print maakt Floris in de kleuren die je op de foto ziet.</p>`
             : available ? p.zones.map((z) => zoneHTML(z, stock)).join('') + `<p class="sw-tip">Je ziet alleen kleuren die nu op voorraad zijn.</p>`
             : `<div class="warn">Er zijn momenteel geen kleuren op voorraad. Kom binnenkort terug!</div>`}
           <div class="buybox">
+            ${p.montage ? `<fieldset class="montage" role="radiogroup">
+              <legend>Deze print moet gemonteerd worden. Wie doet dat?</legend>
+              <label class="check"><input type="radio" name="montage" value="0" ${montage ? '' : 'checked'}> Ik doe het zelf <span class="hint">gratis</span></label>
+              <label class="check"><input type="radio" name="montage" value="1" ${montage ? 'checked' : ''}> Floris doet het voor mij <span class="hint">+${euro(montagePrijs(S.inst))} per stuk</span></label>
+            </fieldset>` : ''}
             <div class="buyrow">
               <div class="qty" role="group" aria-label="Aantal">
                 <button type="button" data-q="-1" aria-label="Eén minder">−</button>
@@ -318,6 +336,8 @@ async function viewProduct(id, itemKey) {
       syncUI(); draw(); wiggle();
       return;
     }
+    const mr = e.target.closest('input[name="montage"]');
+    if (mr) { montage = mr.value === '1'; return; }
     const q = e.target.closest('[data-q]');
     if (q) { qty = Math.max(1, Math.min(20, qty + Number(q.dataset.q))); $('.qty output', app).textContent = qty; return; }
     const act = e.target.closest('[data-act]')?.dataset.act;
@@ -330,11 +350,11 @@ async function viewProduct(id, itemKey) {
     } else if (act === 'add') {
       const kleuren = Object.fromEntries(p.zones.map((z) => [z.id, sel[z.id]]));
       if (editing) {
-        editing.kleuren = kleuren; editing.aantal = qty; cart.save();
+        editing.kleuren = kleuren; editing.aantal = qty; editing.montage = !!(p.montage && montage); cart.save();
         location.hash = '#/mandje';
         toast('Je mandje is bijgewerkt ✨');
       } else {
-        cart.add(p.id, kleuren, qty);
+        cart.add(p.id, kleuren, qty, !!(p.montage && montage));
         updateBadge(true);
         toast(`🎉 ${esc(p.naam)} zit in je mandje! <a href="#/mandje">Bekijk mandje →</a>`);
       }
@@ -394,7 +414,7 @@ function viewCart() {
     return;
   }
   const rows = cart.items.map((it) => ({ it, ...checkItem(it) }));
-  const total = rows.reduce((a, r) => a + (r.p && !r.gone && hasPrice(r.p) ? r.p.prijs * r.it.aantal : 0), 0);
+  const total = rows.reduce((a, r) => a + (r.p && !r.gone ? linePrice(r.it, r.p).totaal : 0), 0);
   const askSome = rows.some((r) => r.p && !r.gone && !hasPrice(r.p));
   const allOk = rows.every((r) => r.ok);
 
@@ -413,6 +433,8 @@ function viewCart() {
           <div class="field"><label for="f-naam">Je voornaam</label><input id="f-naam" name="naam" type="text" autocomplete="given-name" required maxlength="60"></div>
           <div class="field"><label for="f-gsm">Je gsm-nummer <span class="hint">zodat Floris je een berichtje kan sturen</span></label>
             <input id="f-gsm" name="gsm" type="tel" inputmode="tel" autocomplete="tel" placeholder="0470 12 34 56" required maxlength="20"></div>
+          <div class="field"><label for="f-mail">Je e-mailadres <span class="hint">(niet verplicht)</span></label>
+            <input id="f-mail" name="email" type="email" inputmode="email" autocomplete="email" maxlength="120"></div>
           <div class="field"><label for="f-waar">Waar en wanneer past de overhandiging? <span class="hint">(mag ook later via berichtje)</span></label>
             <textarea id="f-waar" name="overhandiging" maxlength="400" placeholder="Bv. op school tijdens de middagpauze, of in de buurt van …"></textarea></div>
           <div class="field"><label for="f-opm">Opmerking <span class="hint">(niet verplicht)</span></label>
@@ -420,7 +442,7 @@ function viewCart() {
           <div class="field"><label for="f-sugg">Tips of ideeën voor de site? <span class="hint">(niet verplicht) Wat kan beter, welke print wil je nog zien?</span></label>
             <textarea id="f-sugg" name="suggesties" maxlength="800"></textarea></div>
           <label class="hp" aria-hidden="true">Niet invullen <input type="checkbox" name="botcheck" tabindex="-1"></label>
-          <label class="check"><input type="checkbox" name="privacy" required> <span>Ik ga akkoord dat mijn voornaam en gsm-nummer gebruikt worden om deze bestelling af te handelen (<a href="#/privacy" target="_blank">privacy</a>).</span></label>
+          <label class="check"><input type="checkbox" name="privacy" required> <span>Ik ga akkoord dat mijn voornaam, gsm-nummer en (als ik het invul) e-mailadres gebruikt en bewaard worden om deze bestelling af te handelen (<a href="#/privacy" target="_blank">privacy</a>).</span></label>
           <p class="err" data-formerr hidden></p>
           <button class="btn big wide" type="submit" ${allOk ? '' : 'disabled'}>Bestelling versturen</button>
           <p class="note" style="margin:14px 0 0">💶 Je betaalt nu nog niets. Floris stuurt je een berichtje om de overhandiging af te spreken. Betalen doe je dan cash of met Payconiq.</p>
@@ -455,14 +477,15 @@ function cartRowHTML({ it, p, ok, gone, msg }, i) {
     <div>
       <h3>${esc(p.naam)}</h3>
       <p class="cols">${cols}</p>
+      ${p.montage ? `<p class="cols"><span>🔧 ${esc(montageText(it, p))}</span></p>` : ''}
       ${ok ? '' : `<p class="warn">${esc(msg)}</p>`}
       <div class="ci-row">
         <div class="qty" role="group" aria-label="Aantal">
           <button type="button" data-ci="min" aria-label="Eén minder">−</button><span>${it.aantal}</span><button type="button" data-ci="plus" aria-label="Eén meer">+</button>
         </div>
-        <span class="ci-price">${hasPrice(p) ? euro(p.prijs * it.aantal) : 'op aanvraag'}</span>
+        <span class="ci-price">${(() => { const lp = linePrice(it, p); return lp.print == null ? 'op aanvraag' + (lp.montage ? ' + ' + euro(lp.montage) : '') : euro(lp.totaal); })()}</span>
       </div>
-      <div class="ci-actions"><a href="#/p/${encodeURIComponent(p.id)}?item=${it.key}">Kleuren aanpassen</a><button class="linkbtn" data-ci="del" type="button">Verwijderen</button></div>
+      <div class="ci-actions"><a href="#/p/${encodeURIComponent(p.id)}?item=${it.key}">${p.montage ? 'Aanpassen' : 'Kleuren aanpassen'}</a><button class="linkbtn" data-ci="del" type="button">Verwijderen</button></div>
     </div>
   </li>`;
 }
@@ -506,10 +529,17 @@ export function orderSummary(items) {
   let total = 0;
   const lines = items.map((it, i) => {
     const p = productById(it.productId);
-    const sub = hasPrice(p) ? p.prijs * it.aantal : null; total += sub || 0;
+    const lp = linePrice(it, p); total += lp.totaal;
+    const sub = lp.print == null ? null : lp.totaal;
     const cols = !colorOn(p) ? 'kleuren zoals op de foto' : p.zones.map((z) => `${z.naam}: ${S.byColor[it.kleuren[z.id]]?.naam || '?'}`).join(' | ');
+    const mont = montageText(it, p);
     const link = `\n   Printen via Bambu Lab: ${okLink(p.link) ? p.link.trim() : '(geen link ingevuld bij deze print)'}`;
-    return { text: `${i + 1}) ${it.aantal} x ${p.naam} — ${sub == null ? 'prijs op aanvraag' : euro(sub)}\n   ${cols}${link}`, naam: p.naam, aantal: it.aantal, cols, sub };
+    const prijsTxt = sub == null ? 'prijs op aanvraag' + (lp.montage ? ` + ${euro(lp.montage)} montage` : '') : euro(sub);
+    return {
+      text: `${i + 1}) ${it.aantal} x ${p.naam} — ${prijsTxt}\n   ${cols}${mont ? `\n   Montage: ${mont}` : ''}${link}`,
+      naam: p.naam, aantal: it.aantal, cols: cols + (mont ? ` | ${mont}` : ''), sub, montage: lp.montage, print: lp.print,
+      productie: p.productieprijs > 0 ? Math.round(p.productieprijs * it.aantal * 100) / 100 : null,
+    };
   });
   return { lines, total };
 }
@@ -523,6 +553,8 @@ async function submitOrder(form) {
   if (!f.naam?.trim()) { problems.push('Vul je voornaam in.'); $('#f-naam').closest('.field').classList.add('invalid'); }
   const gsm = normalizePhone(f.gsm);
   if (!gsm) { problems.push('Vul een geldig gsm-nummer in, bv. 0470 12 34 56.'); $('#f-gsm').closest('.field').classList.add('invalid'); }
+  const email = (f.email || '').trim();
+  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { problems.push('Dat e-mailadres lijkt niet te kloppen (of laat het leeg).'); $('#f-mail').closest('.field').classList.add('invalid'); }
   if (!f.privacy) problems.push('Vink het akkoord voor je gegevens aan.');
   if (problems.length) { err.textContent = problems.join(' '); err.hidden = false; $('.invalid input, .invalid textarea', form)?.focus(); return; }
   if (f.botcheck) return;
@@ -543,6 +575,7 @@ async function submitOrder(form) {
       '',
       `Voornaam: ${f.naam.trim()}`,
       `Gsm: ${gsm}`,
+      `E-mail: ${email || '-'}`,
       `Overhandiging: ${f.overhandiging?.trim() || '(nog af te spreken)'}`,
       `Opmerking: ${f.opmerking?.trim() || '-'}`,
       '',
@@ -568,6 +601,13 @@ async function submitOrder(form) {
     });
     const data = await res.json().catch(() => ({}));
     if (!res.ok || data.success === false) throw new Error(data.message || 'Versturen mislukt');
+    // Ook in de privé klantenlijst (Google Sheet) zetten. Mislukt dat, dan staat alles nog in de mail.
+    naarKlantenlijst({
+      bron: 'website', bestelnr: nr, naam: f.naam.trim(), telefoon: gsm, email,
+      opmerking: [f.overhandiging?.trim() && `Overhandiging: ${f.overhandiging.trim()}`, f.opmerking?.trim()].filter(Boolean).join(' | '),
+      verkocht: false,
+      regels: lines.map((l) => ({ product: l.naam, kleuren: l.cols, aantal: l.aantal, verkoopprijs: l.print, montage: l.montage, productieprijs: l.productie })),
+    }).catch((e) => console.warn('Klantenlijst niet bereikt', e));
     sessionStorage.setItem('f3d-laatste-bestelling', JSON.stringify({ nr, naam: f.naam.trim(), total, lines: lines.map(({ naam, aantal, cols, sub }) => ({ naam, aantal, cols, sub })) }));
     cart.clear();
     location.hash = '#/bedankt';
@@ -657,10 +697,10 @@ function viewPrivacy() {
       <h1>Privacy</h1>
       <p><b>Kort:</b> we vragen alleen wat nodig is om je bestelling te maken en te overhandigen. Meer niet.</p>
       <h3>Wie?</h3><p>${esc(i.shopNaam)} wordt uitgebaat door ${esc(i.verkoper)} (particulier). Vragen? Stuur ${contact}.</p>
-      <h3>Welke gegevens?</h3><p>Je voornaam, je gsm-nummer, je voorstel voor de overhandiging, je opmerking, je tips voor de site (als je die geeft) en wat je bestelt.</p>
+      <h3>Welke gegevens?</h3><p>Je voornaam, je gsm-nummer, je e-mailadres (als je het invult), je voorstel voor de overhandiging, je opmerking, je tips voor de site (als je die geeft) en wat je bestelt.</p>
       <h3>Waarvoor?</h3><p>Alleen om je bestelling af te handelen en de overhandiging af te spreken. We gebruiken je gegevens nooit voor reclame en verkopen ze aan niemand.</p>
-      <h3>Hoe?</h3><p>Bij het versturen gaat je bestelling via de dienst Web3Forms als e-mail naar ons. Andere partijen krijgen je gegevens niet.</p>
-      <h3>Hoe lang?</h3><p>We wissen je gegevens zodra je bestelling afgehandeld is, en uiterlijk 3 maanden na de overhandiging.</p>
+      <h3>Hoe?</h3><p>Bij het versturen gaat je bestelling via de dienst Web3Forms als e-mail naar ons. Je naam, contactgegevens en wat je kocht komen ook in onze eigen, afgeschermde klantenlijst (een privé Google Sheet die alleen wij kunnen openen). Ze komen nooit op de website zelf. Andere partijen krijgen je gegevens niet.</p>
+      <h3>Hoe lang?</h3><p>We bewaren je gegevens en aankopen tot 2 jaar na je laatste bestelling, zodat we je bij een volgende bestelling vlot verder kunnen helpen. Daarna wissen we ze. Wil je dat we ze eerder wissen? Laat het ons weten.</p>
       <h3>Cookies?</h3><p>Geen cookies en geen tracking. Je mandje wordt enkel in je eigen browser bewaard.</p>
       <h3>Jouw rechten</h3><p>Je mag je gegevens altijd inkijken, laten verbeteren of laten wissen: stuur ${contact}. Niet tevreden? Je kan terecht bij de Gegevensbeschermingsautoriteit (gegevensbeschermingsautoriteit.be).</p>
     </div>`;
