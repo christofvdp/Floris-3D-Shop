@@ -23,13 +23,13 @@
     },
     {
       "id": "tissue",
-      "naam": "Tissuebox speaker",
-      "beschrijving": "Ziet eruit als een speaker. Speelt alleen snottebellen.",
+      "naam": "Marshall tissuebox",
+      "beschrijving": "Voor de liefhebbers van zware gitaren",
       "formaat": "",
-      "prijs": null,
+      "prijs": 25,
       "zichtbaar": true,
-      "kleurkeuze": true,
-      "link": "",
+      "kleurkeuze": false,
+      "link": "https://drive.google.com/file/d/1Ku3ynz3OAMaEbMe-Pf9LxtwDypGGcKW4/view?usp=drive_link",
       "opmerking": "",
       "foto": "img/producten/tissue.webp",
       "masker": "img/producten/tissue-zones.png",
@@ -46,7 +46,18 @@
           "fotokleur": "goud",
           "schaduw": 1
         }
-      ]
+      ],
+      "afmetingen": {
+        "hoogte": 100,
+        "breedte": 160,
+        "diepte": 240
+      },
+      "gram": 388.4,
+      "printuren": 11.87,
+      "platen": 2,
+      "productieprijs": 14.31,
+      "montage": false,
+      "fotos": []
     },
     {
       "id": "gsm",
