@@ -1,7 +1,7 @@
 // Stuurt een verkoop naar de privé Google Sheet (klantenlijst) via een Google Apps Script-web-app.
 // De klantgegevens komen zo NIET in de openbare GitHub-repository terecht.
 // Instellen: zie docs/google-sheet/HANDLEIDING.md en vul klantenlijstUrl in js/config.js in.
-import { CONFIG } from './config.js';
+import { CONFIG } from '../config.js';
 
 export const klantenlijstActief = () => /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(CONFIG.klantenlijstUrl || '');
 

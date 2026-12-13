@@ -5,7 +5,7 @@
 // 3. kruimels opnemen in hun buur
 // 4. vlakken met dezelfde kleur samen één zone maken (bv. twee ogen, drie vinnen)
 
-export const MAX_ZONES = 8;
+import { MAX_ZONES } from './recolor.js';
 
 const LIN = new Float32Array(256).map((_, i) => { const c = i / 255; return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; });
 export function toLab(r, g, b) {

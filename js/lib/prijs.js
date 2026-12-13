@@ -1,5 +1,7 @@
 // Rekensleutel: hoe de productieprijs en een voorgestelde verkoopprijs berekend worden.
 // De bedragen pas je aan in het beheer (Instellingen → Rekensleutel); ze staan in data/instellingen.json.
+// De waarden hieronder zijn enkel de standaard als er in instellingen.json niets staat.
+import { r2 } from './util.js';
 
 export const REKENSLEUTEL = {
   filamentPerKg: 25,     // € per kg filament
@@ -12,8 +14,6 @@ export const REKENSLEUTEL = {
 
 export const rekensleutel = (inst) => ({ ...REKENSLEUTEL, ...(inst?.rekensleutel || {}) });
 export const montagePrijs = (inst) => rekensleutel(inst).montage;
-
-const r2 = (n) => Math.round(n * 100) / 100;
 
 /** Productieprijs en voorgestelde verkoopprijs op basis van gram, printuren en platen. Null als er niets ingevuld is. */
 export function berekenPrijs(d, inst) {
@@ -29,4 +29,12 @@ export function berekenPrijs(d, inst) {
   // voorstel afgerond op 50 cent naar boven
   const voorstel = Math.ceil(productie * (1 + k.marge / 100) * 2) / 2;
   return { gramMetMarge: Math.round(gramMetMarge * 10) / 10, filament, printtijd, extraPlaten, platen, productie, voorstel };
+}
+
+/** Winst van een print = verkoopprijs − productieprijs, in euro en in % van de productieprijs. Null als één van beide ontbreekt. */
+export function winst(d) {
+  const v = d.prijs > 0 ? d.prijs : null, k = d.productieprijs > 0 ? d.productieprijs : null;
+  if (v == null || k == null) return null;
+  const w = Math.round((v - k) * 100) / 100;
+  return { winst: w, opProductie: (w / k) * 100 };
 }
