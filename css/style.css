@@ -451,3 +451,9 @@ input[type=range] { width: 100%; accent-color: var(--blue); }
 .warn-inline { color: #8E1B1B; font-weight: 700; }
 .montage { border: 2px solid var(--ink); border-radius: 14px; padding: 10px 14px; margin: 0 0 14px; display: grid; gap: 6px; }
 .montage legend { font-weight: 800; padding: 0 6px; }
+
+/* ===== Inbox met foto's van de iPhone-opdracht ===== */
+.inbox { margin-bottom: 20px; }
+.inbox-list { list-style: none; padding: 0; margin: 10px 0 0; display: flex; flex-wrap: wrap; gap: 14px; }
+.inbox-list li { display: grid; gap: 6px; justify-items: center; width: 150px; text-align: center; }
+.inbox-list img { width: 120px; height: 120px; object-fit: contain; background: #fff; border: 2px solid var(--ink); border-radius: 12px; }
