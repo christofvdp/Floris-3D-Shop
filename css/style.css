@@ -440,3 +440,14 @@ input[type=range] { width: 100%; accent-color: var(--blue); }
 .ed-profit.neg { background: #FFF5F5; color: #8E1B1B; }
 .ed-private { font-size: 13px; color: var(--ink-soft); font-weight: 400; }
 .ed-row3 label { display: grid; gap: 4px; font-weight: 700; font-size: 14px; }
+
+/* ===== Printgegevens, rekensleutel en montage ===== */
+.ed-specs { border: 2px solid var(--ink); border-radius: 14px; padding: 12px 14px 14px; margin: 0 0 16px; display: grid; gap: 10px; }
+.ed-specs legend { font-weight: 800; padding: 0 6px; }
+.ed-specs .btn { justify-self: start; }
+.ed-calc { padding: 10px 14px; border: 2px dashed var(--ink); border-radius: 12px; background: #F4F8FF; font-size: 14px; display: grid; gap: 10px; }
+.calc-lines { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; }
+.calc-lines b { text-align: right; }
+.warn-inline { color: #8E1B1B; font-weight: 700; }
+.montage { border: 2px solid var(--ink); border-radius: 14px; padding: 10px 14px; margin: 0 0 14px; display: grid; gap: 6px; }
+.montage legend { font-weight: 800; padding: 0 6px; }

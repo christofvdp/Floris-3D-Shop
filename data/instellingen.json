@@ -4,5 +4,13 @@
   "welkomTekst": "Kies een print, geef 'm jouw kleuren en ik print 'm speciaal voor jou. Veel snuisterplezier!",
   "levertijdDagen": 5,
   "verkoper": "Floris",
-  "contactEmail": ""
+  "contactEmail": "",
+  "rekensleutel": {
+    "filamentPerKg": 25,
+    "filamentToeslag": 30,
+    "kostPerUur": 0.1,
+    "extraPlaat": 0.5,
+    "montage": 2,
+    "marge": 100
+  }
 }
