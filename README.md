@@ -90,22 +90,22 @@ Bestellingen gaan via [Web3Forms](https://web3forms.com) naar het e-mailadres da
 
 ## Hoe zit het in elkaar?
 
-| Bestand | Wat |
-|---|---|
-| `index.html` | de pagina (één pagina; navigeren gebeurt met `#/…`) |
-| `css/style.css` | de vormgeving |
-| `js/app.js` | catalogus, productpagina, mandje, bestellen, info en privacy |
-| `js/recolor.js` | de inkleurmotor: kleurt zones in met behoud van schaduw en glans |
-| `js/zones.js` | automatische herkenning van kleurzones op een foto |
-| `js/admin.js` | het beheer (code, GitHub-sleutel, kleuren, prints, instellingen) |
-| `js/config.js` | Web3Forms-sleutel en repository-gegevens |
-| `data/kleuren.json` | kleurbibliotheek met voorraad |
-| `data/producten.json` | de prints (naam, prijs, foto, zones) |
-| `data/instellingen.json` | shopnaam, welkomsttekst, levertijd, contact |
-| `img/producten/` | productfoto's (`.webp`) en zonemaskers (`-zones.png`) |
+Een statische site zonder build-stap: `index.html` laadt `css/style.css` en `js/app.js`.
+Programmeurs vinden de volledige uitleg (mappen, gegevens, stromen, tests) in
+**[docs/ARCHITECTUUR.md](docs/ARCHITECTUUR.md)**.
 
-Een zonemasker is een PNG even groot als de foto, waarin de rode waarde van elke pixel
-het zonenummer × 30 is (0 = niet inkleurbaar).
+| Map / bestand | Wat |
+|---|---|
+| `js/app.js` | start van de site en de router (`#/…` → juiste pagina) |
+| `js/config.js` | Web3Forms-sleutel, klantenlijst-URL en repository-gegevens |
+| `js/shop/` | de winkel: gegevens, mandje, bestellen en één bestand per pagina |
+| `js/beheer/` | het beheer: sleutel, GitHub, tabbladen, print-editor |
+| `js/lib/` | bouwstenen: inkleurmotor, zoneherkenning, .3mf inlezen, rekensleutel, klantenlijst |
+| `data/` | kleuren (met voorraad), prints en instellingen |
+| `img/producten/` | productfoto's en zonemaskers (`-zones.png`) |
+| `img/inbox/` | nieuwe foto's van de iPhone-opdracht |
+| `docs/` | handleiding klantenlijst (Google Sheet) en de uitleg voor programmeurs |
+| `tests/` | unit-tests en stresstests (`npm test`, `npm run stresstest`) |
 
 - Geen cookies, geen tracking, geen externe lettertypes (alles staat lokaal).
 - De prints zijn echte foto's van Floris; de zonemaskers van de eerste 7 zijn met een achtergrond-verwijderaar gemaakt.
