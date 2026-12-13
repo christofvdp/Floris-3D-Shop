@@ -163,11 +163,13 @@ function drawUnlock() {
 }
 
 async function drawLoad() {
+  try { localStorage.setItem('skipgc', 't'); } catch {} // bezoeken van de beheerder niet meetellen in GoatCounter
   root.innerHTML = `<div class="loading" role="status"><span class="spinner"></span> Gegevens ophalen…</div>`;
   try {
-    const [k, p, i] = await Promise.all([readJSON('data/kleuren.json'), readJSON('data/producten.json'), readJSON('data/instellingen.json')]);
+    const [k, p, i, v] = await Promise.all([readJSON('data/kleuren.json'), readJSON('data/producten.json'), readJSON('data/instellingen.json'),
+      readJSON('data/verkoop.json').catch((e) => { if (e.status === 404) return {}; throw e; })]);
     A = {
-      kleuren: k.kleuren, producten: p.producten, inst: i,
+      kleuren: k.kleuren, producten: p.producten, inst: i, verkocht: v.verkocht || {},
       dirty: new Set(), pending: new Map(), deletes: new Set(), blobs: new Map(),
       saved: new Set(p.producten.flatMap((x) => [x.foto, x.masker, ...(x.fotos || [])])),
       tab: 'kleuren',
@@ -190,13 +192,14 @@ function drawDash() {
       <div class="adm-top-btns"><a class="btn small alt" href="#/">Bekijk shop</a><button class="btn small alt" data-act="lock" type="button">🔒 Vergrendel</button></div>
     </div>
     <div class="tabs" role="tablist">
-      ${[['kleuren', '🎨 Kleuren'], ['prints', '🧩 Prints'], ['instellingen', '⚙️ Instellingen']].map(([id, l]) =>
+      ${[['kleuren', '🎨 Kleuren'], ['prints', '🧩 Prints'], ['statistieken', '📊 Statistieken'], ['instellingen', '⚙️ Instellingen']].map(([id, l]) =>
         `<button class="tab" role="tab" aria-selected="${t === id}" data-tab="${id}" type="button">${l}</button>`).join('')}
     </div>
-    <div class="tabpanel">${t === 'kleuren' ? tabColors() : t === 'prints' ? tabPrints() : tabSettings()}</div>
+    <div class="tabpanel">${t === 'kleuren' ? tabColors() : t === 'prints' ? tabPrints() : t === 'statistieken' ? tabStats() : tabSettings()}</div>
   </div>
   ${saveBar()}`;
   if (t === 'prints') loadThumbs();
+  if (t === 'statistieken') loadViews();
   root.onsubmit = onSubmit; root.onclick = onClick; root.oninput = onInput; root.onchange = onChange;
 }
 
@@ -301,6 +304,70 @@ function tabSettings() {
   </div>`;
 }
 
+/* ----- Statistieken ----- */
+const gcBase = () => `https://${C.CONFIG.goatcounter}.goatcounter.com`;
+let VIEWS = null; // { at, rows: [{ p, n }], total } — even bewaren, GoatCounter ververst toch maar om de paar uur
+
+async function gcCount(path) {
+  const r = await fetch(`${gcBase()}/counter/${encodeURIComponent(path)}.json`);
+  if (r.status === 404) return 0; // nog nooit bekeken
+  if (!r.ok) throw new Error(`GoatCounter antwoordt ${r.status}`);
+  const j = await r.json();
+  return Number(String(j.count ?? '0').replace(/\D/g, '')) || 0;
+}
+
+function tabStats() {
+  return `
+  <div class="panel">
+    <div class="stat-head">
+      <h3>👀 Meest bekeken prints</h3>
+      <a class="btn small alt" href="${gcBase()}" target="_blank" rel="noopener">Alles in GoatCounter ↗</a>
+    </div>
+    <p class="muted">Aantal bezoekers dat de pagina van een print opende, sinds de teller bestaat. Zonder cookies, via GoatCounter. De cijfers worden om de paar uur bijgewerkt, en jouw eigen bezoeken op dit toestel tellen niet mee.</p>
+    <div data-views><div class="loading" role="status"><span class="spinner"></span> Tellers ophalen…</div></div>
+  </div>
+  <div class="panel" style="margin-top:20px">
+    <h3>🛒 Verkocht via de website</h3>
+    <p class="muted">Ging een bestelling uit de mail echt door? Klik dan op <b>+1</b> bij die print (of meerdere keren als er meer stuks waren). Daarna onderaan op "Opslaan &amp; online zetten".</p>
+    <ul class="stat-sold">${A.producten.map((p) => {
+      const n = A.verkocht[p.id] || 0;
+      return `<li data-pid="${esc(p.id)}"><span class="stat-name">${esc(p.naam)}${p.zichtbaar === false ? ' <span class="muted">(verborgen)</span>' : ''}</span>
+        <button class="iconbtn" data-act="sold-min" type="button" aria-label="Eén minder voor ${esc(p.naam)}" ${n ? '' : 'disabled'}>−</button>
+        <span class="stat-n" aria-live="polite">${n}</span>
+        <button class="btn small mint" data-act="sold-plus" type="button" aria-label="Eén verkocht: ${esc(p.naam)}">+1</button></li>`;
+    }).join('')}</ul>
+    <p class="stat-total">Samen: <b>${Object.values(A.verkocht).reduce((a, b) => a + b, 0)}</b> stuks verkocht via de website</p>
+  </div>`;
+}
+
+async function loadViews(force = false) {
+  const box = $('[data-views]');
+  if (!box) return;
+  try {
+    if (force || !VIEWS || Date.now() - VIEWS.at > 10 * 60e3) {
+      const [rows, total] = await Promise.all([
+        Promise.all(A.producten.map(async (p) => ({ p, n: await gcCount('/p/' + p.id) }))),
+        gcCount('TOTAL').catch(() => null),
+      ]);
+      VIEWS = { at: Date.now(), rows: rows.sort((a, b) => b.n - a.n), total };
+    }
+    const box2 = $('[data-views]');
+    if (!box2) return;
+    const max = Math.max(1, ...VIEWS.rows.map((r) => r.n));
+    box2.innerHTML = `
+      ${VIEWS.total != null ? `<p class="stat-total"><b>${VIEWS.total}</b> bezoekers op de hele site</p>` : ''}
+      <ol class="stat-bars">${VIEWS.rows.map(({ p, n }) => `
+        <li><span class="stat-name">${esc(p.naam)}${p.zichtbaar === false ? ' <span class="muted">(verborgen)</span>' : ''}</span>
+          <span class="stat-bar"><span style="width:${(n / max) * 100}%"></span></span>
+          <span class="stat-n">${n}</span></li>`).join('')}
+      </ol>
+      ${VIEWS.rows.every((r) => !r.n) ? '<p class="muted">Nog geen bezoeken geteld. Dat komt vanzelf zodra mensen de site bekijken.</p>' : ''}`;
+  } catch (e) {
+    console.error(e);
+    box.innerHTML = `<p class="warn">De tellers konden niet geladen worden. Staat in GoatCounter bij Settings het vinkje "Allow adding visitor counts on your website" aan? Of blokkeert een adblocker goatcounter.com?</p>`;
+  }
+}
+
 /* ----- Gebeurtenissen ----- */
 function onInput(e) {
   const el = e.target;
@@ -368,6 +435,11 @@ function onClick(e) {
     if (!confirm(`"${p.naam}" definitief verwijderen? (Verbergen kan ook.)`)) return;
     dropFile(p.foto); dropFile(p.masker); (p.fotos || []).forEach(dropFile);
     A.producten.splice(i, 1); markDirty('producten'); drawDash();
+  } else if (act === 'sold-plus' || act === 'sold-min') {
+    const id = e.target.closest('[data-pid]').dataset.pid;
+    const n = Math.max(0, (A.verkocht[id] || 0) + (act === 'sold-plus' ? 1 : -1));
+    if (n) A.verkocht[id] = n; else delete A.verkocht[id];
+    markDirty('verkoop'); drawDash();
   } else if (act === 'edit') openEditor(A.producten[i]);
   else if (act === 'new-prod') openEditor(null);
 }
@@ -394,8 +466,9 @@ async function save() {
   if (A.dirty.has('kleuren')) files.push({ path: 'data/kleuren.json', text: json({ kleuren: A.kleuren }) });
   if (A.dirty.has('producten') || A.pending.size || A.deletes.size) files.push({ path: 'data/producten.json', text: json({ producten: A.producten }) });
   if (A.dirty.has('inst')) files.push({ path: 'data/instellingen.json', text: json(A.inst) });
+  if (A.dirty.has('verkoop')) files.push({ path: 'data/verkoop.json', text: json({ verkocht: A.verkocht }) });
   for (const [path, f] of A.pending) files.push({ path, base64: f.dataURL.split(',')[1] });
-  const what = [A.dirty.has('kleuren') && 'kleuren', (A.dirty.has('producten') || A.pending.size) && 'prints', A.dirty.has('inst') && 'instellingen'].filter(Boolean).join(', ');
+  const what = [A.dirty.has('kleuren') && 'kleuren', (A.dirty.has('producten') || A.pending.size) && 'prints', A.dirty.has('inst') && 'instellingen', A.dirty.has('verkoop') && 'verkopen'].filter(Boolean).join(', ');
   try {
     await commitFiles(files, [...A.deletes], `Beheer: ${what || 'wijzigingen'} bijgewerkt`);
     for (const path of A.pending.keys()) A.saved.add(path);
