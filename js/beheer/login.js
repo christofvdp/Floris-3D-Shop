@@ -4,7 +4,7 @@ import { CONFIG } from '../config.js';
 import { esc } from '../lib/util.js';
 import { st, $ } from './state.js';
 import { lockToken, unlockToken, forgetVault } from './kluis.js';
-import { gh, readJSON, readInbox } from './github.js';
+import { gh, readJSON, readInbox, dataVersions } from './github.js';
 import { draw } from './index.js';
 import { drawDash } from './dashboard.js';
 
@@ -73,12 +73,12 @@ export function drawUnlock() {
 export async function drawLoad() {
   st.root.innerHTML = `<div class="loading" role="status"><span class="spinner"></span> Gegevens ophalen…</div>`;
   try {
-    const [k, p, i, inbox] = await Promise.all([readJSON('data/kleuren.json'), readJSON('data/producten.json'), readJSON('data/instellingen.json'), readInbox()]);
+    const [versions, k, p, i, inbox] = await Promise.all([dataVersions(), readJSON('data/kleuren.json'), readJSON('data/producten.json'), readJSON('data/instellingen.json'), readInbox()]);
     st.data = {
       kleuren: k.kleuren, producten: p.producten, inst: i,
       dirty: new Set(), pending: new Map(), deletes: new Set(), blobs: new Map(),
       saved: new Set(p.producten.flatMap((x) => [x.foto, x.masker, ...(x.fotos || [])])),
-      tab: 'kleuren', inbox,
+      tab: 'kleuren', inbox, versions,
     };
     drawDash();
   } catch (e) {

@@ -2,7 +2,7 @@
 import { $, $$, esc, euro } from '../../lib/util.js';
 import { choicesFor } from '../../lib/recolor.js';
 import { S, hasPrice, colorOn, getRecolorer, setData, fetchJSON } from '../data.js';
-import { cart, checkItem, linePrice, montageText, MAX_AANTAL } from '../mandje.js';
+import { cart, checkItem, linePrice, montageText, totalText, MAX_AANTAL } from '../mandje.js';
 import { normalizePhone, sendOrder, LAST_ORDER_KEY } from '../bestelling.js';
 import { toast, setTitle, tileFor } from '../ui.js';
 
@@ -26,7 +26,7 @@ export function render(app) {
       <div class="cart-layout">
         <div>
           <ul class="cart-list">${rows.map(cartRowHTML).join('')}</ul>
-          <div class="total"><span>Totaal</span><span data-total>${askSome && !total ? 'Prijs op aanvraag' : euro(total) + (askSome ? ' + prijs op aanvraag' : '')}</span></div>
+          <div class="total"><span>Totaal</span><span data-total>${totalText(total, askSome)}</span></div>
           <p class="muted" style="margin:0 4px">Alles inbegrepen. Je betaalt pas bij de overhandiging.</p>
         </div>
         ${formHTML(allOk)}

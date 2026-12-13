@@ -4,7 +4,7 @@ import { esc, clone } from '../lib/util.js';
 import { setData } from '../shop/data.js';
 import { toast } from '../shop/ui.js';
 import { st, isDirty } from './state.js';
-import { readRaw, commitFiles } from './github.js';
+import { readRaw, commitFiles, dataVersions } from './github.js';
 import { draw } from './index.js';
 import { drawEditor } from './editor.js';
 import * as kleuren from './tabs/kleuren.js';
@@ -121,7 +121,9 @@ async function save() {
   for (const [path, f] of st.data.pending) files.push({ path, base64: f.dataURL.split(',')[1] });
   const what = [st.data.dirty.has('kleuren') && 'kleuren', (st.data.dirty.has('producten') || st.data.pending.size) && 'prints', st.data.dirty.has('inst') && 'instellingen'].filter(Boolean).join(', ');
   try {
-    await commitFiles(files, [...st.data.deletes], `Beheer: ${what || 'wijzigingen'} bijgewerkt`);
+    if (!(await noOneElseChanged(files))) { btn.disabled = false; btn.textContent = 'Opslaan & online zetten'; return; }
+    const shas = await commitFiles(files, [...st.data.deletes], `Beheer: ${what || 'wijzigingen'} bijgewerkt`);
+    Object.assign(st.data.versions, shas);
     for (const path of st.data.pending.keys()) st.data.saved.add(path);
     for (const path of st.data.deletes) st.data.saved.delete(path);
     st.data.inbox = st.data.inbox.filter((path) => !st.data.deletes.has(path));
@@ -136,4 +138,17 @@ async function save() {
       : e.status === 403 || e.status === 404 ? 'Je sleutel mag niet schrijven. Controleer of hij "Contents: Read and write" heeft voor deze repository.'
         : 'Opslaan mislukt: ' + e.message + '\nJe wijzigingen zijn niet verloren; probeer opnieuw.');
   }
+}
+
+/**
+ * Werd een JSON-bestand dat we gaan overschrijven intussen elders aangepast (ander toestel of tabblad)?
+ * Dan eerst vragen, want opslaan zou die andere wijzigingen wissen. true = doorgaan.
+ */
+async function noOneElseChanged(files) {
+  const now = await dataVersions();
+  const changed = files.filter((f) => f.path.startsWith('data/') && st.data.versions[f.path] && now[f.path] !== st.data.versions[f.path]);
+  if (!changed.length) return true;
+  const names = changed.map((f) => f.path.replace('data/', '')).join(', ');
+  return confirm(`Let op: ${names} werd intussen ook ergens anders aangepast (op een ander toestel of in een ander tabblad).\n\n`
+    + `Als je nu opslaat, gaan die andere wijzigingen verloren.\n\nOK = toch opslaan\nAnnuleren = niet opslaan (herlaad dan de pagina en doe je wijziging opnieuw)`);
 }

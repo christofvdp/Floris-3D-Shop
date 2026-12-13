@@ -74,3 +74,6 @@ export function linePrice(it, p) {
 
 /** Montagekeuze als tekst ('' als de print geen montage nodig heeft). */
 export const montageText = (it, p) => (!p?.montage ? '' : wilMontage(it, p) ? `Floris monteert (+${euro(montagePrijs(S.inst))}/stuk)` : 'Zelf monteren');
+
+/** Totaal als tekst: "€ 25,00", "Prijs op aanvraag" of "€ 25,00 + prijs op aanvraag". */
+export const totalText = (total, askSome) => (askSome && !total ? 'Prijs op aanvraag' : euro(total) + (askSome ? ' + prijs op aanvraag' : ''));

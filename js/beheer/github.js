@@ -40,21 +40,33 @@ export const readJSON = async (p) => (await readRaw(p)).json();
  * Bestanden schrijven en wissen in één commit (via de Git Data API: blobs → tree → commit → ref).
  * files: [{ path, text } | { path, base64 }]; deletes: [pad].
  * Was `main` intussen veranderd, dan weigert GitHub de laatste stap (422) en verandert er niets.
+ * @returns {Object} per geschreven pad de git-sha van de nieuwe inhoud
  */
 export async function commitFiles(files, deletes, message) {
   const br = CONFIG.github.branch;
   const ref = await gh(`/git/ref/heads/${br}`);
   const base = ref.object.sha;
   const baseCommit = await gh(`/git/commits/${base}`);
-  const tree = [];
+  const tree = [], shas = {};
   for (const f of files) {
     const blob = await gh('/git/blobs', { method: 'POST', body: f.base64 ? { content: f.base64, encoding: 'base64' } : { content: f.text, encoding: 'utf-8' } });
     tree.push({ path: f.path, mode: '100644', type: 'blob', sha: blob.sha });
+    shas[f.path] = blob.sha;
   }
   for (const d of deletes) tree.push({ path: d, mode: '100644', type: 'blob', sha: null });
   const t = await gh('/git/trees', { method: 'POST', body: { base_tree: baseCommit.tree.sha, tree } });
   const c = await gh('/git/commits', { method: 'POST', body: { message, tree: t.sha, parents: [base] } });
   await gh(`/git/refs/heads/${br}`, { method: 'PATCH', body: { sha: c.sha } });
+  return shas;
+}
+
+/**
+ * Versie (git-sha) van elk bestand in data/, bv. { 'data/producten.json': 'a1b2…' }.
+ * Zo zien we bij het opslaan of iemand anders (ander toestel of tabblad) intussen iets veranderde.
+ */
+export async function dataVersions() {
+  const list = await gh(`/contents/data?ref=${CONFIG.github.branch}`);
+  return Object.fromEntries((Array.isArray(list) ? list : []).map((f) => [f.path, f.sha]));
 }
 
 /** Foto's in de inbox, nieuwste eerst. Geen inbox (of fout) = lege lijst. */

@@ -3,6 +3,7 @@
 import { esc, euro } from '../../lib/util.js';
 import { dagen } from '../data.js';
 import { LAST_ORDER_KEY } from '../bestelling.js';
+import { totalText } from '../mandje.js';
 import { setTitle, confetti } from '../ui.js';
 
 export function render(app) {
@@ -19,7 +20,7 @@ export function render(app) {
       <div class="panel summary">
         <h2>Wat je bestelde</h2>
         <ul>${o.lines.map((l) => `<li><b>${l.aantal} × ${esc(l.naam)}</b> (${l.sub == null ? 'prijs op aanvraag' : euro(l.sub)})<br><span class="muted">${esc(l.cols)}</span></li>`).join('')}</ul>
-        <div class="total"><span>Totaal</span><span>${euro(o.total)}</span></div>
+        <div class="total"><span>Totaal</span><span>${totalText(o.total, o.lines.some((l) => l.sub == null))}</span></div>
       </div>
       <h2 style="margin-top:34px">Zo gaat het nu verder</h2>
       <ol class="steps">

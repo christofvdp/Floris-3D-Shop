@@ -108,7 +108,7 @@ export async function render(app, { params, isCurrent }) {
     }
   };
   const recolored = () => { syncUI(); draw(); wiggle(); };
-  draw();
+  syncUI(); draw(); // meteen tonen welke kleur gekozen is (ook bij "Kleuren aanpassen" vanuit het mandje)
 
   /* ----- Extra foto's: tonen in plaats van de inkleurbare hoofdfoto ----- */
   const mediaEl = $('.stage-media', app);

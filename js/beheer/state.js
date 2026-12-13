@@ -10,6 +10,7 @@
 //               saved: Set(pad),                     bestanden die al in de repository staan
 //               blobs: Map(pad → objectURL),         voorbeelden van bestanden die nog niet op de site staan
 //               inbox: [pad],                        foto's van de iPhone-opdracht in img/inbox/
+//               versions: { pad: sha },              versie van data/*.json bij het laden (zie dashboard.js → save)
 //               tab }                                gekozen tabblad
 //   st.edit   de print die in de editor openstaat (null = geen), zie editor.js
 export const st = { root: null, token: null, data: null, edit: null };
