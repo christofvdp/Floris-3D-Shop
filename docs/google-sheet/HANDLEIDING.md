@@ -19,6 +19,8 @@ Wat er automatisch gebeurt:
 1. Ga naar <https://sheets.new> (aangemeld met je eigen Google-account) en noem de Sheet bv.
    "Floris 3D – klanten en verkopen". (Heeft Claude de Sheet al voor je gemaakt? Open die dan.)
 2. Kies in het menu **Extensies → Apps Script**.
+   (Begon je in plaats daarvan op script.google.com? Dan is het script niet aan een Sheet gekoppeld.
+   Vul dan bovenaan in `Code.gs` bij `SHEET_ID` het ID van je Sheet in: het stuk tussen `/d/` en `/edit` in de link.)
 3. Wis de voorbeeldcode en plak de volledige inhoud van [`Code.gs`](Code.gs). Klik op 💾 **Opslaan**.
 4. Kies bovenaan de functie **instellen** en klik op **▶ Uitvoeren**.
    - Google vraagt toestemming: kies je account → **Geavanceerd** → **Ga naar … (onveilig)** → **Toestaan**.
