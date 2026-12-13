@@ -8,7 +8,7 @@ export const CONFIG = {
   // Privé Google Sheet met klanten en verkopen: plak hier de web-app-URL van het Apps Script
   // (https://script.google.com/macros/s/…/exec). Zie docs/google-sheet/HANDLEIDING.md.
   // Leeg = bestellingen gaan alleen per mail.
-  klantenlijstUrl: '',
+  klantenlijstUrl: 'https://script.google.com/macros/s/AKfycbysbzfBzjaqftcL_GJudjHA9bVmYKFT8jHkkm2H5B_vy2VthA6OVIwoxotU1MFBXO9n/exec',
 
   // Waar het beheer de wijzigingen opslaat.
   github: { owner: 'christofvdp', repo: 'Floris-3D-Shop', branch: 'main' },
