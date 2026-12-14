@@ -127,11 +127,11 @@
       "naam": "Aansteker in pistoolvorm",
       "beschrijving": "Klik en… vuur. Het kleine soort.",
       "formaat": "",
-      "prijs": null,
+      "prijs": 8,
       "zichtbaar": true,
       "kleurkeuze": true,
-      "link": "",
-      "opmerking": "",
+      "link": "https://makerworld.com/models/615483?appSharePlatform=copy",
+      "opmerking": "Moet gemonteerd worden. Aansteker niet inbegrepen. Benodigde 2 schroeven: zie afbeelding",
       "foto": "img/producten/aansteker.webp",
       "masker": "img/producten/aansteker-zones.png",
       "zones": [
@@ -147,6 +147,15 @@
           "fotokleur": "jadewit",
           "schaduw": 1
         }
+      ],
+      "afmetingen": {},
+      "gram": 81,
+      "productieprijs": 2.93,
+      "printuren": 3,
+      "montage": true,
+      "platen": 1,
+      "fotos": [
+        "img/producten/aansteker-mxmzpzkl-extra1.jpg"
       ]
     }
   ]
