@@ -1,0 +1,17 @@
+{
+  "name": "floris-3d-shop",
+  "private": true,
+  "description": "Statische webshop (GitHub Pages) voor de 3D-prints van Floris. Geen build-stap: dit bestand is enkel voor de tests.",
+  "type": "module",
+  "scripts": {
+    "start": "npx --yes http-server -p 8000 -c-1 .",
+    "test": "node --test \"tests/unit/*.test.mjs\"",
+    "stresstest": "node tests/stresstest/run.cjs"
+  },
+  "devDependencies": {
+    "playwright": "^1.50.0"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

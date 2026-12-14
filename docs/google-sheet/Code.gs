@@ -13,11 +13,12 @@ var TAB_KLANTEN = 'Klanten';
 var KOLOMMEN = ['Datum', 'Bestelnr', 'Bron', 'Naam', 'Telefoon', 'E-mail', 'Product', 'Kleuren / details',
   'Aantal', 'Verkoopprijs', 'Montage', 'Productieprijs', 'Winst', 'Effectief verkocht', 'Opmerking'];
 
-/** Eén keer uitvoeren: maakt de tabbladen, kolommen, vinkjes en de klantenoverzicht-formule. */
+/** De Sheet: via SHEET_ID, of de Sheet waaruit het script geopend werd. */
 function boek() {
   return SHEET_ID ? SpreadsheetApp.openById(SHEET_ID) : SpreadsheetApp.getActiveSpreadsheet();
 }
 
+/** Eén keer uitvoeren: maakt de tabbladen, kolommen, vinkjes en de klantenoverzicht-formule. */
 function instellen() {
   var ss = boek();
   if (!ss) throw new Error('Geen Sheet gevonden: vul SHEET_ID bovenaan in.');
