@@ -168,6 +168,40 @@
       "fotos": [
         "img/producten/aansteker-mxmzpzkl-extra1.jpg"
       ]
+    },
+    {
+      "id": "fidget-cone",
+      "naam": "Fidget cone",
+      "beschrijving": "Glijdt heel satisfying in/door elkaar. Tip: koop twee verschillende kleuren, dan kan je ze combineren",
+      "formaat": "",
+      "afmetingen": {
+        "breedte": 57,
+        "diepte": 57,
+        "hoogte": 85
+      },
+      "prijs": 4,
+      "productieprijs": 1.66,
+      "gram": 45,
+      "printuren": 2,
+      "platen": 1,
+      "montage": false,
+      "zichtbaar": true,
+      "kleurkeuze": true,
+      "link": "https://makerworld.com/models/1536241?appSharePlatform=copy",
+      "opmerking": "",
+      "foto": "img/producten/fidget-cone-mxrv5oco.jpg",
+      "masker": "img/producten/fidget-cone-mxrv5oco-zones.png",
+      "fotos": [
+        "img/producten/fidget-cone-mxrv5oco-extra1.jpg"
+      ],
+      "zones": [
+        {
+          "id": 1,
+          "naam": "Onderdeel 1",
+          "fotokleur": "zwart",
+          "schaduw": 1
+        }
+      ]
     }
   ]
 }
