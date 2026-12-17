@@ -61,13 +61,13 @@
     },
     {
       "id": "gsm",
-      "naam": "Gsm-houder",
-      "beschrijving": "Je gsm rechtop. Jij mag blijven liggen.",
+      "naam": "Tablet-houder",
+      "beschrijving": "Past voor alle types\nTablet",
       "formaat": "",
-      "prijs": null,
+      "prijs": 5,
       "zichtbaar": true,
       "kleurkeuze": true,
-      "link": "",
+      "link": "https://makerworld.com/models/985191?appSharePlatform=copy",
       "opmerking": "",
       "foto": "img/producten/gsm.webp",
       "masker": "img/producten/gsm-zones.png",
@@ -78,7 +78,18 @@
           "fotokleur": "jadewit",
           "schaduw": 1
         }
-      ]
+      ],
+      "afmetingen": {
+        "breedte": 155,
+        "diepte": 120,
+        "hoogte": 60
+      },
+      "gram": 60,
+      "productieprijs": 2.15,
+      "printuren": 2,
+      "platen": 1,
+      "montage": false,
+      "fotos": []
     },
     {
       "id": "moto",
