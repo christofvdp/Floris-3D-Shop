@@ -110,6 +110,8 @@ export function detectZones(photo, bgTol = 12, mergeTol = 12, edgeTol = 3.2) {
         const score = dist(R[k], R[q], 0.6) - Math.min(4, c / 6); // gelijkende kleur telt het zwaarst
         if (score < bs) { bs = score; best = q; }
       }
+      // een klein stukje dat duidelijk anders is dan al zijn buren (bv. een zwart oog in een blauwe kop) blijft apart
+      if (bs > 42 && R[k].n >= 25) continue;
       const wasBg = R[best].bg;
       absorb(k, best); R[best].bg = wasBg; changed = true;
     }
@@ -149,16 +151,68 @@ export function detectZones(photo, bgTol = 12, mergeTol = 12, edgeTol = 3.2) {
     groups.splice(groups.indexOf(tiny), 1);
   }
   groups.sort((a, b) => b.n - a.n);
-  const zoneOf = new Int32Array(R.length).fill(0);
-  groups.forEach((g, z) => g.members.forEach((k) => (zoneOf[k] = z + 1)));
-  const labels = new Uint8Array(n);
-  for (let i = 0; i < n; i++) { const k = cur(rid[i]); labels[i] = R[k].bg ? 0 : zoneOf[k]; }
 
-  // 5. representatieve kleur per zone (middelste helderheden van de echte foto)
+  // 4b. "mengzones": een kleinere groep waarvan de kleur precies tussen twee grotere groepen ligt
+  //     (bv. dicht opeengepakte witte stekels op een blauw lijf) is geen echt onderdeel.
+  //     Die pixels worden later één voor één verdeeld over de twee echte kleuren.
+  const mixOf = new Map(); // groep → [p, q]
+  const W8 = (g) => [g.L * WL, g.a, g.b];
+  for (const g of [...groups].reverse()) {
+    if (g.n > fgTotal * 0.2) continue;
+    let best = null;
+    for (const p of groups) for (const q of groups) {
+      if (p === g || q === g || p === q || p.n <= g.n || q.n <= g.n || mixOf.has(p) || mixOf.has(q)) continue;
+      const P = W8(p), Q = W8(q), G = W8(g);
+      const d = Q.map((v, i) => v - P[i]); const len2 = d.reduce((s, v) => s + v * v, 0);
+      if (len2 < 1) continue;
+      const t = G.reduce((s, v, i) => s + (v - P[i]) * d[i], 0) / len2;
+      if (t < 0.12 || t > 0.88) continue;
+      const res = Math.hypot(...G.map((v, i) => v - (P[i] + t * d[i])));
+      if (res < Math.max(6, 0.22 * Math.sqrt(len2)) && (!best || res < best.res)) best = { p, q, res };
+    }
+    if (best) mixOf.set(g, [best.p, best.q]);
+  }
+  const real = groups.filter((g) => !mixOf.has(g));
+
+  const zoneOf = new Int32Array(R.length).fill(0);
+  real.forEach((g, z) => g.members.forEach((k) => (zoneOf[k] = z + 1)));
+  const mixZone = new Int32Array(R.length).fill(-1);
+  for (const [g, [p, q]] of mixOf) g.members.forEach((k) => (mixZone[k] = real.indexOf(p) * 16 + real.indexOf(q)));
+  const labels = new Uint8Array(n);
+  const mixPx = [];
+  for (let i = 0; i < n; i++) {
+    const k = cur(rid[i]);
+    if (R[k].bg) continue;
+    if (mixZone[k] >= 0) { mixPx.push(i, mixZone[k]); continue; }
+    labels[i] = zoneOf[k];
+  }
+  // mengpixels: naar de echte zone waarvan de kleur het dichtst bij ligt
+  for (let m = 0; m < mixPx.length; m += 2) {
+    const i = mixPx[m], p = real[mixPx[m + 1] >> 4], q = real[mixPx[m + 1] & 15];
+    const px = { L: L[i], a: Aa[i], b: Bb[i] };
+    labels[i] = (dist(px, p, WL) <= dist(px, q, WL) ? real.indexOf(p) : real.indexOf(q)) + 1;
+  }
+  // en even ontkorrelen (meerderheid in 3×3), enkel voor die mengpixels
+  if (mixPx.length) {
+    const tmp = labels.slice();
+    for (let m = 0; m < mixPx.length; m += 2) {
+      const i = mixPx[m], x = i % w; if (x === 0 || x === w - 1 || i < w || i >= n - w) continue;
+      const cnt = new Map(); let best = labels[i], bc = 0;
+      for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+        const v = labels[i + dy * w + dx]; if (!v) continue;
+        const c = (cnt.get(v) || 0) + 1; cnt.set(v, c); if (c > bc) { bc = c; best = v; }
+      }
+      tmp[i] = best;
+    }
+    labels.set(tmp);
+  }
+  groups.length = 0; groups.push(...real);
+
+  // 5. representatieve kleur per zone: de goed belichte delen (70–92% helderheid), zonder schaduw of glimlicht
   const zones = groups.map((_, z) => {
     const idx = []; for (let i = 0; i < n; i++) if (labels[i] === z + 1) idx.push(i);
     idx.sort((a, b) => L[a] - L[b]);
-    const mid = idx.slice(Math.floor(idx.length * 0.3), Math.ceil(idx.length * 0.7) || 1);
+    const mid = idx.slice(Math.floor(idx.length * 0.7), Math.ceil(idx.length * 0.92) || 1);
     const avg = [0, 0, 0]; for (const i of mid) { avg[0] += data[i * 4]; avg[1] += data[i * 4 + 1]; avg[2] += data[i * 4 + 2]; }
     return { id: z + 1, count: idx.length, rgb: avg.map((v) => Math.round(v / Math.max(1, mid.length))) };
   }).filter((z) => z.count > 0);

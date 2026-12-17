@@ -32,10 +32,12 @@ Beheer → **🎨 Kleuren** → onderaan "Nieuwe kleur": naam, kleur en soort (m
 ### Een nieuwe print toevoegen
 1. Beheer → **🧩 Prints** → **+ Nieuwe print**
 2. Kies een **foto**. Tips voor een goede foto:
-   - effen **witte of lichtgrijze** achtergrond (een vel papier werkt prima)
-   - goed, zacht licht (bv. bij een raam, geen felle flits)
+   - effen achtergrond in een kleur die **niet** in je print zit (een vel papier werkt prima)
+   - heeft je print **witte** onderdelen (stekels, hoorns, ogen …)? Gebruik dan **geen wit of grijs**
+     papier maar bv. **lichtgeel** of lichtroze: anders denkt de site dat het wit bij de achtergrond hoort
+   - goed, zacht licht (bv. bij een raam, geen felle flits), en liever iets te licht dan te donker
+     zodat wit ook echt wit oogt
    - elk onderdeel heeft duidelijk een **andere kleur**
-   - is je print zelf **wit**? Leg hem dan op een **gekleurd** vel papier
 3. De site herkent automatisch de **kleurzones** (de onderdelen die kopers kunnen inkleuren).
    Controleer ze in de weergave **Zones**:
    - **Twee zones horen bij elkaar** (bv. linker- en rechtervin)? Kies bij de ene "Samenvoegen met" de andere.
