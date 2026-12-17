@@ -202,6 +202,50 @@
           "schaduw": 1
         }
       ]
+    },
+    {
+      "id": "flexibele-draak",
+      "naam": "Flexibele draak",
+      "beschrijving": "",
+      "formaat": "",
+      "afmetingen": {
+        "breedte": 220,
+        "hoogte": 25,
+        "diepte": 25
+      },
+      "prijs": 7,
+      "productieprijs": 2.88,
+      "gram": 66,
+      "printuren": 7.3,
+      "platen": 1,
+      "montage": false,
+      "zichtbaar": true,
+      "kleurkeuze": true,
+      "link": "https://makerworld.com/models/2207601?appSharePlatform=copy",
+      "opmerking": "",
+      "foto": "img/producten/flexibele-draak-mxrwfb9r.jpg",
+      "masker": "img/producten/flexibele-draak-mxrwfb9r-zones.png",
+      "fotos": [],
+      "zones": [
+        {
+          "id": 1,
+          "naam": "Onderdeel 1",
+          "fotokleur": "cyaan",
+          "schaduw": 1
+        },
+        {
+          "id": 2,
+          "naam": "Onderdeel 2",
+          "fotokleur": "jadewit",
+          "schaduw": 1
+        },
+        {
+          "id": 3,
+          "naam": "Onderdeel 3",
+          "fotokleur": "indigopaars",
+          "schaduw": 1
+        }
+      ]
     }
   ]
 }
