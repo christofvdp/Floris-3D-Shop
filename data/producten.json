@@ -206,7 +206,8 @@
           "fotokleur": "zwart",
           "schaduw": 1
         }
-      ]
+      ],
+      "licentie": ""
     },
     {
       "id": "flexibele-draak",
@@ -335,7 +336,7 @@
         "breedte": 95,
         "diepte": 3.8
       },
-      "prijs": 8,
+      "prijs": 7.5,
       "productieprijs": 2.38,
       "gram": 102,
       "printuren": 3.7,
