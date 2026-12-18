@@ -97,11 +97,11 @@ export async function sendOrder(items, klant) {
   if (!res.ok || data.success === false) throw new Error(data.message || 'Versturen mislukt');
 
   // Ook in de privé klantenlijst (Google Sheet). Mislukt dat, dan staat alles nog in de mail.
-  // Met e-mailadres: foto's in de gekozen kleuren mee, zodat de Sheet-app een bevestigingsmail kan sturen.
-  const fotos = klant.email ? await orderPhotos(items).catch(() => []) : [];
+  // Foto's in de gekozen kleuren mee: de Sheet-app mailt ze naar Floris (en, met e-mailadres, naar de klant).
+  const fotos = await orderPhotos(items).catch(() => []);
   naarKlantenlijst({
     bron: 'website', bestelnr: nr, naam: klant.naam, telefoon: klant.gsm, email: klant.email,
-    bevestiging: klant.email ? confirmationData(lines, total, fotos) : null,
+    bevestiging: confirmationData(lines, total, fotos),
     opmerking: [klant.overhandiging && `Overhandiging: ${klant.overhandiging}`, klant.opmerking].filter(Boolean).join(' | '),
     verkocht: false,
     regels: lines.map((l) => ({ product: l.naam, kleuren: l.cols, aantal: l.aantal, verkoopprijs: l.print, montage: l.montage, productieprijs: l.productie })),
