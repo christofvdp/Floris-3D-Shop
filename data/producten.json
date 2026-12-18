@@ -365,6 +365,44 @@
           "schaduw": 1
         }
       ]
+    },
+    {
+      "id": "tandenborstelhouder",
+      "naam": "Tandenborstel- en tandpastahouder",
+      "beschrijving": "Houder voor je elektrische tandenborstel, met een beker voor de tandpasta. Het honingraatrooster laat water weglopen, de buitenkant is mooi glad.",
+      "formaat": "",
+      "afmetingen": {},
+      "prijs": 14,
+      "productieprijs": 4.56,
+      "gram": 169,
+      "printuren": 5.63,
+      "platen": 4,
+      "montage": true,
+      "zichtbaar": false,
+      "kleurkeuze": true,
+      "link": "https://makerworld.com/models/2799853?appSharePlatform=copy",
+      "opmerking": "Tandenborstel, laadvoet en tandpasta niet inbegrepen.",
+      "licentie": "Standard Digital File License (ontwerp: Shepherd). Remix van 'Electric toothbrush holder - waffle model' (MakerWorld 2424062).",
+      "foto": "img/producten/tandenborstelhouder.jpg",
+      "masker": "img/producten/tandenborstelhouder-zones.png",
+      "fotos": [
+        "img/producten/tandenborstelhouder-extra1.jpg",
+        "img/producten/tandenborstelhouder-extra2.jpg"
+      ],
+      "zones": [
+        {
+          "id": 1,
+          "naam": "Rand",
+          "fotokleur": "zilver",
+          "schaduw": 1
+        },
+        {
+          "id": 2,
+          "naam": "Bodem, rooster en beker",
+          "fotokleur": "zilver",
+          "schaduw": 1
+        }
+      ]
     }
   ]
 }
