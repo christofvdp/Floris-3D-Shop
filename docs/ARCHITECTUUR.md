@@ -96,8 +96,8 @@ Klikken worden met **één luisteraar per pagina** opgevangen (event delegation)
 | `productieprijs` | berekend met de rekensleutel; enkel zichtbaar in het beheer en de klantenlijst |
 | `montage` | `true` = koper kiest zelf monteren (gratis) of Floris monteert (+ rekensleutel.montage) |
 | `link` | Bambu Lab-link om te printen; enkel in de bestelmail, nooit voor de koper |
-| `licentie` | licentie en ontwerper van het model; intern, enkel zichtbaar in het beheer, nooit voor de koper |
 | `opmerking` | tekst in een kader op de productpagina (enkel voor de koper) |
+| `licentie` | licentie en ontwerper van het model (+ interne printnotities); enkel in het beheer, nooit in de shop |
 
 **instellingen.json** – `shopNaam`, `welkomTitel`, `welkomTekst`, `levertijdDagen`, `verkoper`, `contactEmail`
 en `rekensleutel` (`filamentPerKg`, `filamentToeslag` %, `kostPerUur`, `extraPlaat`, `montage`, `marge` %).
