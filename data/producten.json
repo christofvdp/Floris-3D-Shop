@@ -55,7 +55,7 @@
       "gram": 388.4,
       "printuren": 11.87,
       "platen": 2,
-      "productieprijs": 14.31,
+      "productieprijs": 7.45,
       "montage": false,
       "fotos": []
     },
@@ -85,7 +85,7 @@
         "hoogte": 60
       },
       "gram": 60,
-      "productieprijs": 2.15,
+      "productieprijs": 1.09,
       "printuren": 2,
       "platen": 1,
       "montage": false,
@@ -161,7 +161,7 @@
       ],
       "afmetingen": {},
       "gram": 81,
-      "productieprijs": 2.93,
+      "productieprijs": 1.5,
       "printuren": 3,
       "montage": true,
       "platen": 1,
@@ -180,7 +180,7 @@
         "hoogte": 85
       },
       "prijs": 4,
-      "productieprijs": 1.66,
+      "productieprijs": 0.87,
       "gram": 45,
       "printuren": 2,
       "platen": 1,
@@ -214,7 +214,7 @@
         "diepte": 25
       },
       "prijs": 8,
-      "productieprijs": 2.88,
+      "productieprijs": 1.71,
       "gram": 66,
       "printuren": 7.3,
       "platen": 1,
@@ -258,7 +258,7 @@
         "diepte": 13
       },
       "prijs": 8,
-      "productieprijs": 2.47,
+      "productieprijs": 1.54,
       "gram": 53,
       "printuren": 2.5,
       "platen": 2,
@@ -296,7 +296,7 @@
         "hoogte": 95
       },
       "prijs": 5,
-      "productieprijs": 1.27,
+      "productieprijs": 0.63,
       "gram": 36,
       "printuren": 1,
       "platen": 1,
