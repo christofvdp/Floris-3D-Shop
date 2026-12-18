@@ -26,7 +26,7 @@
       "naam": "Marshall tissuebox",
       "beschrijving": "Voor de liefhebbers van zware gitaren",
       "formaat": "",
-      "prijs": 25,
+      "prijs": 17.5,
       "zichtbaar": true,
       "kleurkeuze": false,
       "link": "https://drive.google.com/file/d/1Ku3ynz3OAMaEbMe-Pf9LxtwDypGGcKW4/view?usp=drive_link",
@@ -57,7 +57,8 @@
       "platen": 2,
       "productieprijs": 7.45,
       "montage": false,
-      "fotos": []
+      "fotos": [],
+      "licentie": ""
     },
     {
       "id": "gsm",
@@ -454,7 +455,8 @@
       "foto": "img/producten/boekpaginahouder.jpg",
       "masker": "img/producten/boekpaginahouder-zones.png",
       "fotos": [
-        "img/producten/boekpaginahouder-extra1.mp4"
+        "img/producten/boekpaginahouder-extra1.mp4",
+        "img/producten/boekpaginahouder-mxsv9x61-extra2.jpg"
       ],
       "zones": [
         {
