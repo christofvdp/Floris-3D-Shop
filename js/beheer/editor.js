@@ -30,7 +30,7 @@ export async function openEditor(p, inboxPath = null) {
     inboxPath,
     isNew: !p,
     orig: p,
-    d: p ? clone(p) : { id: '', naam: '', beschrijving: '', formaat: '', afmetingen: {}, prijs: null, productieprijs: null, gram: null, printuren: null, platen: 1, montage: false, zichtbaar: true, kleurkeuze: true, link: '', opmerking: '', foto: '', masker: '', fotos: [], zones: [] },
+    d: p ? clone(p) : { id: '', naam: '', beschrijving: '', formaat: '', afmetingen: {}, prijs: null, productieprijs: null, gram: null, printuren: null, platen: 1, montage: false, zichtbaar: true, kleurkeuze: true, link: '', licentie: '', opmerking: '', foto: '', masker: '', fotos: [], zones: [] },
     media: (p?.fotos || []).map((path) => ({ path, video: isVideo(path) })),
     w: 0, h: 0, photo: null, photoURL: null, labels: null, photoChanged: false, maskChanged: false,
     view: 'zones', brush: 1, size: 18, undo: [], bgTol: 12, mergeTol: 12, preview: null,
@@ -158,6 +158,7 @@ export function drawEditor() {
             </div>
           </fieldset>
           <div class="field"><label for="e-link">Bambu Lab-link om te printen <span class="hint">komt alleen in de bestelmail, de koper ziet hem niet</span></label><input id="e-link" type="url" data-d="link" value="${esc(d.link || '')}" placeholder="https://makerworld.com/…" maxlength="300"></div>
+          <div class="field"><label for="e-lic">Licentie en ontwerper <span class="hint">intern, de koper ziet dit niet</span></label><input id="e-lic" data-d="licentie" value="${esc(d.licentie || '')}" placeholder="Bv. Standard Digital File License (ontwerp: …)" maxlength="300"></div>
           <div class="field"><label for="e-opm">Opmerking voor de koper <span class="hint">staat op de productpagina</span></label><textarea id="e-opm" data-d="opmerking" maxlength="600" placeholder="Bv. ongeveer 70 cm lang. Geen speelgoed voor kleine kinderen.">${esc(d.opmerking || '')}</textarea></div>
           <label class="check"><input type="checkbox" data-d="kleurkeuze" ${d.kleurkeuze !== false ? 'checked' : ''}> Koper mag zelf de kleuren kiezen</label>
           <label class="check"><input type="checkbox" data-d="zichtbaar" ${d.zichtbaar !== false ? 'checked' : ''}> Zichtbaar in de shop</label>
@@ -315,6 +316,7 @@ function finishEditor() {
   d.link = (d.link || '').trim();
   if (d.link && !/^https:\/\/\S+$/.test(d.link)) problems.push('De Bambu Lab-link moet met https:// beginnen.');
   d.opmerking = (d.opmerking || '').trim();
+  d.licentie = (d.licentie || '').trim();
   for (const [k, l] of [['hoogte', 'hoogte'], ['breedte', 'breedte'], ['diepte', 'diepte']]) {
     const v = d.afmetingen[k];
     if (v == null) delete d.afmetingen[k];
