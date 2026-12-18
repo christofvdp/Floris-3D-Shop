@@ -267,10 +267,23 @@
       "kleurkeuze": true,
       "link": "https://makerworld.com/models/3396342?appSharePlatform=copy",
       "opmerking": "Licentie: Standard Digital File License (ontwerp: AbyssalCactus). Prints verkopen mag volgens MakerWorld enkel met een lidmaatschap bij de ontwerper. Enkel de kam-versie printen.",
-      "foto": "",
-      "masker": "",
+      "foto": "img/producten/vlinderkam-mxshutvj.jpg",
+      "masker": "img/producten/vlinderkam-mxshutvj-zones.png",
       "fotos": [],
-      "zones": []
+      "zones": [
+        {
+          "id": 1,
+          "naam": "Handvatten",
+          "fotokleur": "bamboegroen",
+          "schaduw": 1
+        },
+        {
+          "id": 2,
+          "naam": "Kam",
+          "fotokleur": "zwart",
+          "schaduw": 1
+        }
+      ]
     }
   ]
 }
