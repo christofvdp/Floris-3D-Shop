@@ -6,7 +6,7 @@
   "verkoper": "Floris",
   "contactEmail": "",
   "rekensleutel": {
-    "filamentPerKg": 25,
+    "filamentPerKg": 11.4,
     "filamentToeslag": 30,
     "kostPerUur": 0.1,
     "extraPlaat": 0.5,
