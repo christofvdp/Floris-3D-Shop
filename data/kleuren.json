@@ -61,7 +61,7 @@
       "naam": "Zilver",
       "hex": "#A6A9AA",
       "type": "mat",
-      "voorraad": true
+      "voorraad": false
     },
     {
       "id": "blauw",
