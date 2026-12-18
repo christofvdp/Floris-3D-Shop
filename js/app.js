@@ -5,6 +5,7 @@
 //   #/p/<id>[?item=k]  productpagina (of mandje-regel k)  → shop/paginas/product.js
 //   #/mandje           mandje en bestelformulier          → shop/paginas/mandje.js
 //   #/bedankt          bevestiging na het bestellen       → shop/paginas/bedankt.js
+//   #/offerte          offerte vragen voor een MakerWorld-model → shop/paginas/offerte.js
 //   #/info, #/privacy  uitleg en privacyverklaring        → shop/paginas/info.js
 //   #/beheer           beheer voor Floris (apart geladen) → beheer/index.js
 //
@@ -18,6 +19,7 @@ import * as home from './shop/paginas/home.js';
 import * as product from './shop/paginas/product.js';
 import * as mandje from './shop/paginas/mandje.js';
 import * as bedankt from './shop/paginas/bedankt.js';
+import * as offerte from './shop/paginas/offerte.js';
 import { renderInfo, renderPrivacy } from './shop/paginas/info.js';
 
 const app = $('#app');
@@ -43,6 +45,7 @@ function pageFor(parts) {
     case 'p': return parts[1] ? product.render : home.render;
     case 'mandje': return mandje.render;
     case 'bedankt': return bedankt.render;
+    case 'offerte': return offerte.render;
     case 'info': return renderInfo;
     case 'privacy': return renderPrivacy;
     case 'beheer': return beheer;

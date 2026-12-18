@@ -37,8 +37,9 @@ js/shop/                de winkel voor bezoekers
   data.js               gedeelde toestand S (kleuren, producten, instellingen) + vragen erover
   mandje.js             het mandje (localStorage), controle tegen voorraad, prijs per regel
   bestelling.js         gsm-controle, bestelnummer, overzicht en versturen van een bestelling
+  offerte.js            offerte voor een MakerWorld-model: link controleren, mailtekst, versturen (enkel mail)
   ui.js                 toast, mandje-teller, paginatitel, confetti
-  paginas/*.js          één bestand per pagina: home, product, mandje, bedankt, info (+privacy)
+  paginas/*.js          één bestand per pagina: home, product, mandje, bedankt, offerte, info (+privacy)
 
 js/beheer/              het beheer voor Floris (wordt pas geladen op #/beheer)
   index.js              mount() en welk scherm getoond wordt

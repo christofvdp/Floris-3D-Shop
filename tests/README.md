@@ -30,7 +30,8 @@ en er wordt niets in de repository opgeslagen.
 aantal-limiet, snel wisselen tussen prints terwijl een foto nog laadt, geen enkele kleur op voorraad,
 kapotte mandjes in de browser, gsm-nummers, bestellen met mislukte mail / zonder internet / dubbelklik /
 mislukte klantenlijst / heel lange tekst / HTML in de naam, kleur die op raakt net voor het versturen,
-"prijs op aanvraag" op de bedankpagina, smal gsm-scherm, mandje met 20 regels.
+"prijs op aanvraag" op de bedankpagina, smal gsm-scherm, mandje met 20 regels, offerte aanvragen
+via een MakerWorld-link (foute link, mislukte mail, dubbelklik, niets naar de klantenlijst).
 
 **Beheer** (`beheer.cjs`): foute sleutel en code, beschadigde kluis, kleuren aanpassen met rare namen,
 kleur die nog op een foto staat wissen, opslaan terwijl iemand anders net opsloeg, nieuwe print met

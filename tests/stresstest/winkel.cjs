@@ -70,10 +70,10 @@ async function newPage(browser, opts = {}) {
 
   // 3. Race: print A laadt traag, intussen naar print B → klik "In mijn mandje" op B mag alleen B toevoegen
   {
-    const page = await newPage(browser, { slowImages: (u) => (u.includes('zwaard') ? 1500 : 0) });
+    const page = await newPage(browser, { slowImages: (u) => (u.includes('gsm') ? 1500 : 0) });
     await page.goto(BASE);
     await page.waitForSelector('.card');
-    await page.evaluate(() => (location.hash = '#/p/zwaard'));
+    await page.evaluate(() => (location.hash = '#/p/gsm'));
     await page.waitForTimeout(100);
     await page.evaluate(() => (location.hash = '#/p/tissue'));
     await page.waitForTimeout(2500);
@@ -92,7 +92,7 @@ async function newPage(browser, opts = {}) {
       j.kleuren.forEach((k) => (k.voorraad = false));
       r.fulfill({ response: res, json: j });
     });
-    await page.goto(BASE + '#/p/zwaard');
+    await page.goto(BASE + '#/p/gsm');
     await page.waitForSelector('.pdp');
     await page.waitForTimeout(500);
     const vis = await page.isVisible('[data-act="random"]');
@@ -102,7 +102,7 @@ async function newPage(browser, opts = {}) {
   }
 
   // 5. Kapot of oud mandje in localStorage
-  for (const [label, val] of [['geen JSON', '{kapot'], ['object i.p.v. lijst', '{"a":1}'], ['item zonder kleuren', '[{"key":"x","productId":"zwaard","aantal":1}]'], ['onbestaande print', '[{"key":"y","productId":"weg","kleuren":{},"aantal":2}]'], ['aantal als tekst', '[{"key":"z","productId":"tissue","kleuren":{},"aantal":"3"}]']]) {
+  for (const [label, val] of [['geen JSON', '{kapot'], ['object i.p.v. lijst', '{"a":1}'], ['item zonder kleuren', '[{"key":"x","productId":"gsm","aantal":1}]'], ['onbestaande print', '[{"key":"y","productId":"weg","kleuren":{},"aantal":2}]'], ['aantal als tekst', '[{"key":"z","productId":"tissue","kleuren":{},"aantal":"3"}]']]) {
     const page = await newPage(browser);
     await page.addInitScript((v) => { if (!sessionStorage.getItem('done')) { localStorage.setItem('f3d-mandje-v1', v); sessionStorage.setItem('done', 1); } }, val);
     await page.goto(BASE + '#/mandje');
@@ -174,7 +174,7 @@ async function newPage(browser, opts = {}) {
   // 8. Bedankpagina met enkel "prijs op aanvraag"
   {
     const page = await newPage(browser);
-    await page.goto(BASE + '#/p/zwaard');
+    await page.goto(BASE + '#/p/gsm');
     await page.waitForSelector('[data-act="add"]');
     await page.click('[data-act="add"]');
     await page.evaluate(() => (location.hash = '#/mandje'));
@@ -191,7 +191,7 @@ async function newPage(browser, opts = {}) {
   // 9. Kleur raakt op tussen mandje en versturen
   {
     const page = await newPage(browser);
-    await page.goto(BASE + '#/p/zwaard');
+    await page.goto(BASE + '#/p/gsm');
     await page.waitForSelector('[data-act="add"]');
     await page.click('[data-act="add"]');
     const kleur = await page.evaluate(() => Object.values(JSON.parse(localStorage.getItem('f3d-mandje-v1'))[0].kleuren)[0]);
@@ -226,7 +226,7 @@ async function newPage(browser, opts = {}) {
     await page.waitForSelector('.card');
     await page.evaluate(async () => {
       const { cart } = await import('./js/shop/mandje.js');
-      for (let i = 0; i < 20; i++) cart.add(i % 2 ? 'tissue' : 'zwaard', { 1: 'x' + i }, 1);
+      for (let i = 0; i < 20; i++) cart.add(i % 2 ? 'tissue' : 'gsm', { 1: 'x' + i }, 1);
     });
     await page.evaluate(() => (location.hash = '#/mandje'));
     await page.waitForSelector('.ci');
@@ -235,6 +235,40 @@ async function newPage(browser, opts = {}) {
     for (let i = 0; i < 10; i++) await page.click('.ci [data-ci="del"]');
     const left = await page.$$eval('.ci', (c) => c.length);
     log('Mandje met 20 regels: snel klikken en verwijderen', page.errors.length === 0 && left === 10, `${left} regels over, ${Date.now() - t0} ms`);
+    await page.context().close();
+  }
+
+  // 12. Offerte aanvragen: knoppen onderaan, foute invoer, mislukte mail, dubbelklik, geen klantenlijst
+  {
+    const page = await newPage(browser);
+    await page.goto(BASE);
+    await page.waitForSelector('.card');
+    const mw = await page.getAttribute('.cta-duo a[href^="https://makerworld.com"]', 'target');
+    await page.click('.cta-duo a[href="#/offerte"]');
+    await page.waitForSelector('#o-link');
+    await page.click('button[type=submit]');
+    const leeg = await page.$$eval('.field.invalid', (f) => f.length);
+    await page.fill('#o-link', 'makerworld.com/nl/models/1');
+    await page.fill('#o-gsm', '0470 12 34 56');
+    await page.fill('#o-mail', 'klant@voorbeeld.be');
+    await page.check('input[name=privacy]');
+    await page.click('button[type=submit]');
+    const linkFout = await page.$$eval('.field.invalid', (f) => f.map((x) => x.querySelector('input').id));
+    await page.fill('#o-link', 'https://makerworld.com/nl/models/123-draak');
+    await page.fill('#o-vragen', '<b>In het blauw?</b> & 2 stuks');
+    page.w3mode = 'fail';
+    await page.click('button[type=submit]');
+    await page.waitForSelector('[data-formerr]:not([hidden])');
+    page.w3mode = 'slow';
+    await page.dblclick('button[type=submit]');
+    await page.waitForSelector('.thanks .ordernr', { timeout: 5000 });
+    const nr = await page.textContent('.ordernr');
+    const last = page.w3[page.w3.length - 1];
+    const ok = mw === '_blank' && leeg === 3 && linkFout.join() === 'o-link' && page.w3.length === 2 && page.sheet.length === 0
+      && /^O\d{6}-/.test(nr) && last.email === 'klant@voorbeeld.be' && last.phone === '0470123456'
+      && last.message.includes('https://makerworld.com/nl/models/123-draak') && last.message.includes('<b>In het blauw?</b> & 2 stuks')
+      && !(await page.$('.thanks b')) && page.errors.filter((e) => !/500|boom/.test(e)).length === 0;
+    log('Offerte aanvragen via MakerWorld-link', ok, `${nr}; ${page.w3.length} mails, ${page.sheet.length} naar Sheet; leeg=${leeg}, linkFout=${linkFout}; fouten: ${page.errors.join(' | ')}`);
     await page.context().close();
   }
 
