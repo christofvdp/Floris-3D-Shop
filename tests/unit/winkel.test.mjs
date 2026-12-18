@@ -4,6 +4,7 @@ import { esc, todayISO, isHttpsLink } from '../../js/lib/util.js';
 import { setData, sizeText, hasPrice } from '../../js/shop/data.js';
 import { cart, checkItem, linePrice, totalText } from '../../js/shop/mandje.js';
 import { normalizePhone, orderNumber, orderSummary } from '../../js/shop/bestelling.js';
+import { checkModelLink, quoteMessage, quoteNumber } from '../../js/shop/offerte.js';
 
 // Winkelgegevens zonder browser: setData raakt het DOM enkel via $$ (hier een lege lijst).
 globalThis.document = { querySelector: () => null, querySelectorAll: () => [] };
@@ -78,4 +79,24 @@ test('bestelmail: regels met kleuren, montage en Bambu-link', () => {
   assert.equal(lines[1].sub, null);
   assert.match(lines[1].text, /prijs op aanvraag/);
   assert.equal(isHttpsLink(' https://a.b '), true);
+});
+
+// ---- Offerte aanvragen (MakerWorld-link) ----
+
+test('offerte: link controleren', () => {
+  assert.equal(checkModelLink('https://makerworld.com/nl/models/123-draak').ok, true);
+  assert.equal(checkModelLink('  https://makerworld.com/en/models/1  ').link, 'https://makerworld.com/en/models/1');
+  for (const fout of ['', 'makerworld.com/models/1', 'http://makerworld.com/x', 'javascript:alert(1)', 'https://maker world.com', 'https://localhost']) {
+    assert.equal(checkModelLink(fout).ok, false, fout);
+  }
+});
+
+test('offerte: nummer en mailtekst', () => {
+  assert.match(quoteNumber(new Date(2026, 11, 18)), /^O261218-[A-HJ-NP-Z2-9]{3}$/);
+  const m = quoteMessage({ nr: 'O261218-ABC', link: 'https://makerworld.com/nl/models/1', vragen: 'In het blauw?', gsm: '0470123456', email: 'a@b.be' });
+  assert.match(m, /Link naar het model: https:\/\/makerworld\.com\/nl\/models\/1/);
+  assert.match(m, /In het blauw\?/);
+  assert.match(m, /Gsm: 0470123456/);
+  assert.match(m, /E-mail: a@b\.be/);
+  assert.match(m, /\/inputfloris3dshop/);
 });

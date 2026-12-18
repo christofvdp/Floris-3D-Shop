@@ -2,6 +2,7 @@
 import { esc } from '../../lib/util.js';
 import { S, hasPrice, priceText, colorOn, visibleProducts, dagen } from '../data.js';
 import { setTitle, tileFor } from '../ui.js';
+import { MAKERWORLD_URL } from '../offerte.js';
 
 /** De vier stappen van bestellen tot overhandiging (ook gebruikt op de infopagina). */
 export function stepsHTML() {
@@ -36,6 +37,14 @@ export function render(app) {
     <section class="section wrap" aria-labelledby="zo-h">
       <h2 id="zo-h" class="center">Zo werkt het</h2>
       ${stepsHTML()}
+    </section>
+    <section class="section wrap offerte-cta" aria-labelledby="mw-h">
+      <h2 id="mw-h" class="center">Iets anders in gedachten?</h2>
+      <p class="center lead">Snuister rond op MakerWorld, kopieer de link van een model dat je leuk vindt en vraag Floris wat het kost.</p>
+      <div class="cta-duo">
+        <a class="btn big yellow" href="${MAKERWORLD_URL}" target="_blank" rel="noopener">🔎 Rondsnuisteren op MakerWorld</a>
+        <a class="btn big" href="#/offerte">💬 Offerte aanvragen</a>
+      </div>
     </section>`;
 }
 
