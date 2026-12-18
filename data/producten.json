@@ -290,8 +290,12 @@
       "naam": "Tandenstokerlanceerder",
       "beschrijving": "Een mini-schieter voor tandenstokers die meteen werkt zodra hij van de printer komt: in één stuk geprint, met een ingebouwde veer en een vakje om tandenstokers in te bewaren. Tandenstoker in de loop, richten en afvuren!",
       "formaat": "",
-      "afmetingen": {},
-      "prijs": null,
+      "afmetingen": {
+        "breedte": 84,
+        "diepte": 12,
+        "hoogte": 95
+      },
+      "prijs": 5,
       "productieprijs": 1.27,
       "gram": 36,
       "printuren": 1,
@@ -304,23 +308,7 @@
       "foto": "img/producten/tandenstokerlanceerder.jpg",
       "masker": "img/producten/tandenstokerlanceerder-zones.png",
       "fotos": [
-        "img/producten/tandenstokerlanceerder-extra1.gif",
-        "img/producten/tandenstokerlanceerder-extra2.jpg",
-        "img/producten/tandenstokerlanceerder-extra3.jpg",
-        "img/producten/tandenstokerlanceerder-extra4.jpg",
-        "img/producten/tandenstokerlanceerder-extra5.jpg",
-        "img/producten/tandenstokerlanceerder-extra6.jpg",
-        "img/producten/tandenstokerlanceerder-extra7.jpg",
-        "img/producten/tandenstokerlanceerder-extra8.jpg",
-        "img/producten/tandenstokerlanceerder-extra9.jpg",
-        "img/producten/tandenstokerlanceerder-extra10.jpg",
-        "img/producten/tandenstokerlanceerder-extra11.jpg",
-        "img/producten/tandenstokerlanceerder-extra12.jpg",
-        "img/producten/tandenstokerlanceerder-extra13.jpg",
-        "img/producten/tandenstokerlanceerder-extra14.jpg",
-        "img/producten/tandenstokerlanceerder-extra15.jpg",
-        "img/producten/tandenstokerlanceerder-extra16.jpg",
-        "img/producten/tandenstokerlanceerder-extra17.jpg"
+        "img/producten/tandenstokerlanceerder-extra1.gif"
       ],
       "zones": [
         {
