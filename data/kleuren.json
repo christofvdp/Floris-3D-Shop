@@ -76,6 +76,41 @@
       "hex": "#0086D6",
       "type": "mat",
       "voorraad": true
+    },
+    {
+      "id": "mintgroen",
+      "naam": "Mintgroen",
+      "hex": "#C3FE7C",
+      "type": "mat",
+      "voorraad": true
+    },
+    {
+      "id": "citroengeel",
+      "naam": "Citroengeel",
+      "hex": "#EEFF00",
+      "type": "mat",
+      "voorraad": true
+    },
+    {
+      "id": "lichtblauw",
+      "naam": "lichtblauw",
+      "hex": "#A8FEFF",
+      "type": "mat",
+      "voorraad": true
+    },
+    {
+      "id": "zijdepaars",
+      "naam": "Zijdepaars",
+      "hex": "#9B4ADE",
+      "type": "silk",
+      "voorraad": true
+    },
+    {
+      "id": "zijde-indigo-blauw",
+      "naam": "Zijde indigo blauw",
+      "hex": "#535BD5",
+      "type": "silk",
+      "voorraad": true
     }
   ]
 }
