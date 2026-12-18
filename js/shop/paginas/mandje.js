@@ -151,7 +151,7 @@ async function submitOrder(form, redraw) {
       overhandiging: f.overhandiging?.trim() || '', opmerking: f.opmerking?.trim() || '', suggesties: f.suggesties?.trim() || '',
     };
     const { nr, total, lines } = await sendOrder(cart.items, klant);
-    sessionStorage.setItem(LAST_ORDER_KEY, JSON.stringify({ nr, naam: klant.naam, total, lines: lines.map(({ naam, aantal, cols, sub }) => ({ naam, aantal, cols, sub })) }));
+    sessionStorage.setItem(LAST_ORDER_KEY, JSON.stringify({ nr, naam: klant.naam, mail: !!klant.email, total, lines: lines.map(({ naam, aantal, cols, sub }) => ({ naam, aantal, cols, sub })) }));
     cart.clear();
     location.hash = '#/bedankt';
   } catch (e) {

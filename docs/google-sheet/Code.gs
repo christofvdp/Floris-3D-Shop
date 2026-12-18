@@ -72,12 +72,140 @@ function doPost(e) {
     sh.getRange(start, 13, rijen.length, 1).setFormulaR1C1('=IF(RC[-3]="","",RC[-3]+RC[-2]-N(RC[-1]))');
     sh.getRange(start, 14, rijen.length, 1).insertCheckboxes();
     for (var i = 0; i < rijen.length; i++) sh.getRange(start + i, 14).setValue(rijen[i][13]);
+    // Bestelling van de website met e-mailadres: de klant krijgt een bevestiging (met foto's en bestelnummer).
+    if (bron === 'website' && d.bevestiging) {
+      var gelukt = stuurBevestiging(d);
+      sh.getRange(start, 15).setValue(tekst([tekst(d.opmerking, 400), gelukt ? 'Bevestiging gemaild' : 'Geen bevestiging gemaild'].filter(String).join(' | '), 500));
+    }
     return antwoord('ok');
   } catch (err) {
     return antwoord('fout: ' + err);
   } finally {
     lock.releaseLock();
   }
+}
+
+// ---------- Bevestigingsmail aan de klant ----------
+// Wordt verstuurd vanaf het Google-account van wie dit script beheert (MailApp, gratis tot ±100 mails per dag).
+// Tegen misbruik: hoogstens MAX_MAILS_PER_DAG mails per dag en één mail per adres per 10 minuten.
+var MAX_MAILS_PER_DAG = 20;
+
+function stuurBevestiging(d) {
+  try {
+    var b = d.bevestiging || {};
+    var adres = String(d.email || '').trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(adres) || adres.length > 120) return false;
+    var nr = tekst(d.bestelnr, 30);
+    if (!/^F\d{6}-[A-Z0-9]{3}$/.test(nr)) return false;
+
+    var cache = CacheService.getScriptCache();
+    var sleutelAdres = 'mail:' + adres.toLowerCase();
+    if (cache.get(sleutelAdres)) return false;
+    var sleutelDag = 'mails:' + Utilities.formatDate(new Date(), 'Europe/Brussels', 'yyyyMMdd');
+    var props = PropertiesService.getScriptProperties();
+    var vandaag = Number(props.getProperty(sleutelDag) || 0);
+    if (vandaag >= MAX_MAILS_PER_DAG || MailApp.getRemainingDailyQuota() < 5) return false;
+
+    var mail = bevestigingsMail(d, b, nr);
+    MailApp.sendEmail({
+      to: adres,
+      subject: 'Bedankt voor je bestelling ' + nr + ' bij ' + platteTekst(b.shop, 60) + '! 🎉',
+      body: mail.tekst,
+      htmlBody: mail.html,
+      inlineImages: mail.fotos,
+      name: platteTekst(b.shop, 60) || "Floris' 3D-shop",
+    });
+    cache.put(sleutelAdres, '1', 600);
+    props.setProperty(sleutelDag, String(vandaag + 1));
+    return true;
+  } catch (err) {
+    console.error('Bevestiging niet verstuurd: ' + err);
+    return false;
+  }
+}
+
+/** Maakt de mail als HTML (met foto's als inline-afbeeldingen) en als gewone tekst. */
+function bevestigingsMail(d, b, nr) {
+  var verkoper = platteTekst(b.verkoper, 40) || 'Floris';
+  var shop = platteTekst(b.shop, 60) || "Floris' 3D-shop";
+  var dagenTxt = Math.max(1, Math.min(60, Math.round(Number(b.levertijd) || 5)));
+  var fotos = {};
+  var regels = (b.regels || []).slice(0, 30);
+  var blauw = '#2450D8';
+
+  var htmlRegels = regels.map(function (r, i) {
+    var foto = '';
+    var b64 = String(r.foto || '');
+    if (b64 && b64.length < 400000 && /^[A-Za-z0-9+\/=]+$/.test(b64)) {
+      try {
+        fotos['foto' + i] = Utilities.newBlob(Utilities.base64Decode(b64), 'image/jpeg', 'print-' + (i + 1) + '.jpg');
+        foto = '<img src="cid:foto' + i + '" width="160" alt="" style="display:block;width:160px;max-width:100%;border-radius:12px;background:#fff">';
+      } catch (e) { foto = ''; }
+    }
+    var kleuren = (r.kleuren || []).slice(0, 8).map(function (k) {
+      var hex = /^#[0-9A-Fa-f]{6}$/.test(k.hex) ? k.hex : '#888888';
+      return '<div style="margin:3px 0"><span style="display:inline-block;width:14px;height:14px;border-radius:50%;border:1px solid #ccc;vertical-align:-2px;background:' + hex + '"></span> ' +
+        html(k.zone) + ': <b>' + html(k.naam) + '</b></div>';
+    }).join('') || '<div style="margin:3px 0;color:#666">Kleuren zoals op de foto</div>';
+    return '<tr><td style="padding:12px 12px 12px 0;vertical-align:top;width:160px">' + foto + '</td>' +
+      '<td style="padding:12px 0;vertical-align:top;font-size:15px">' +
+      '<div style="font-size:16px"><b>' + html(Number(r.aantal) || 1) + ' × ' + html(r.naam) + '</b></div>' + kleuren +
+      (r.montage ? '<div style="margin:3px 0;color:#666">Montage: ' + html(r.montage) + '</div>' : '') +
+      '<div style="margin-top:6px"><b>' + html(r.prijs) + '</b></div></td></tr>';
+  }).join('');
+
+  var stappen = [
+    'Ik kijk je bestelling na en stuur je een berichtje als er nog een vraag is.',
+    'Daarna print ik alles speciaal voor jou. Reken op ongeveer ' + dagenTxt + ' dagen.',
+    'Als het klaar is, spreken we af hoe je het krijgt: ik breng het zelf, of het gaat via via.',
+    'Betalen doe je bij de levering, cash of met Payconiq. Vermeld dan je bestelnummer.',
+  ];
+
+  var htmlMail =
+    '<div style="font-family:Arial,Helvetica,sans-serif;color:#1f2937;max-width:600px;margin:0 auto;line-height:1.5">' +
+    '<h1 style="color:' + blauw + ';font-size:24px;margin:0 0 12px">Bedankt voor je bestelling! 🎉</h1>' +
+    '<p>Hoi ' + html(platteTekst(d.naam, 80)) + ',</p>' +
+    '<p>Super bedankt voor je bestelling! Ik heb ze goed ontvangen.</p>' +
+    '<div style="background:#EEF4FF;border-radius:12px;padding:12px 16px;margin:16px 0;font-size:16px">Je bestelnummer: <b style="font-size:20px;letter-spacing:1px">' + html(nr) + '</b></div>' +
+    '<h2 style="font-size:18px;margin:20px 0 4px">Wat je besteld hebt</h2>' +
+    '<table role="presentation" cellpadding="0" cellspacing="0" style="width:100%;border-collapse:collapse">' + htmlRegels + '</table>' +
+    '<p style="font-size:17px;border-top:2px solid #e5e7eb;padding-top:10px"><b>Totaal: ' + html(b.totaal) + '</b></p>' +
+    '<h2 style="font-size:18px;margin:20px 0 4px">Hoe gaat het nu verder?</h2>' +
+    '<ol style="padding-left:20px">' + stappen.map(function (s) { return '<li style="margin:4px 0">' + html(s) + '</li>'; }).join('') + '</ol>' +
+    '<p>Wil je iets veranderen of heb je een vraag? Antwoord gewoon op deze mail.</p>' +
+    '<p>Groetjes,<br>' + html(verkoper) + '<br><span style="color:#666">' + html(shop) + '</span></p>' +
+    '</div>';
+
+  var tekstMail = ['Hoi ' + platteTekst(d.naam, 80) + ',', '', 'Super bedankt voor je bestelling! Ik heb ze goed ontvangen.', '',
+    'Je bestelnummer: ' + nr, '', 'Wat je besteld hebt:']
+    .concat(regels.map(function (r) {
+      var k = (r.kleuren || []).map(function (x) { return platteTekst(x.zone, 40) + ': ' + platteTekst(x.naam, 40); }).join(', ') || 'kleuren zoals op de foto';
+      return '- ' + (Number(r.aantal) || 1) + ' x ' + platteTekst(r.naam, 80) + ' (' + k + (r.montage ? ', montage: ' + platteTekst(r.montage, 80) : '') + ') — ' + platteTekst(r.prijs, 60);
+    }))
+    .concat(['Totaal: ' + platteTekst(b.totaal, 60), '', 'Hoe gaat het nu verder?'])
+    .concat(stappen.map(function (s, i) { return (i + 1) + '. ' + s; }))
+    .concat(['', 'Wil je iets veranderen of heb je een vraag? Antwoord gewoon op deze mail.', '', 'Groetjes,', verkoper, shop])
+    .join('\n');
+
+  return { html: htmlMail, tekst: tekstMail, fotos: fotos };
+}
+
+/** Gewone tekst, ingekort (zonder het formule-veiligheidsteken van tekst()). */
+function platteTekst(v, max) { return String(v == null ? '' : v).trim().slice(0, max || 200); }
+/** Tekst veilig in HTML zetten. */
+function html(v) {
+  return String(v == null ? '' : v).slice(0, 300).replace(/[&<>"']/g, function (c) {
+    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+  });
+}
+
+/** Proefmail naar jezelf: kies deze functie bovenaan in Apps Script en klik ▶ Uitvoeren (vraagt één keer toestemming om mail te sturen). */
+function testBevestiging() {
+  var d = { naam: 'Test', email: Session.getActiveUser().getEmail(), bestelnr: 'F261218-TST',
+    bevestiging: { shop: "Floris' 3D-shop", verkoper: 'Floris', levertijd: 5, totaal: '€ 17,50',
+      regels: [{ naam: 'Marshall tissuebox', aantal: 1, prijs: '€ 17,50', montage: '',
+        kleuren: [{ zone: 'Kast', naam: 'Zwart', hex: '#000000' }, { zone: 'Logo & lijn', naam: 'Goud', hex: '#E4BD68' }], foto: '' }] } };
+  Logger.log(stuurBevestiging(d) ? 'Proefmail verstuurd naar ' + d.email : 'Niet verstuurd (zie logboek)');
 }
 
 /** Openen in de browser toont alleen dat het script werkt (geen gegevens). */
