@@ -36,6 +36,22 @@ Wat er automatisch gebeurt:
 Testen: plaats een proefbestelling op de site, of voeg in het beheer een verkoop toe. Binnen enkele
 seconden staat ze in de Sheet.
 
+## Bevestigingsmail aan de klant
+
+Vult een klant bij het bestellen een e-mailadres in, dan stuurt dit script die klant een bevestigingsmail:
+bestelnummer, een foto van elke print in de gekozen kleuren (met kleurbolletjes), de prijs, de levertijd uit
+het beheer en hoe het verder gaat. De mail vertrekt vanaf het Google-account dat het script beheert, met als
+afzendernaam de naam van de shop. Antwoordt de klant, dan komt dat in die mailbox terecht.
+
+Eenmalig nodig na het bijwerken van `Code.gs`:
+
+1. Kies bovenaan in Apps Script de functie **testBevestiging** en klik **▶ Uitvoeren**. Google vraagt één keer
+   toestemming om mail te versturen en de proeffoto op te halen: klik **Toestemming geven**. Je krijgt een proefmail met een ingekleurde voorbeeldfoto in je eigen mailbox.
+2. **Implementeren → Implementaties beheren → ✏️ → Versie: Nieuwe versie → Implementeren** (URL blijft dezelfde).
+
+Tegen misbruik stuurt het script hoogstens 20 mails per dag (`MAX_MAILS_PER_DAG`) en één mail per adres per
+10 minuten. In de kolom Opmerking zie je "Bevestiging gemaild" of "Geen bevestiging gemaild".
+
 ## Goed om te weten
 
 - De web-app-URL staat in de openbare code. Iemand die hem vindt, kan er in theorie regels naartoe sturen,

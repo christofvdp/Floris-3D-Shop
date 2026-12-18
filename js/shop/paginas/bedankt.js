@@ -17,6 +17,7 @@ export function render(app) {
       <h1>Joepie, bedankt ${esc(o.naam)}!</h1>
       <p class="lead">Je bestelling is goed aangekomen. Je bestelnummer:</p>
       <div class="ordernr">${esc(o.nr)}</div>
+      ${o.mail ? '<p class="muted">Je krijgt ook een bevestigingsmail met een foto van je print in jouw kleuren. Niets gezien? Kijk even bij je spam.</p>' : ''}
       <div class="panel summary">
         <h2>Wat je bestelde</h2>
         <ul>${o.lines.map((l) => `<li><b>${l.aantal} × ${esc(l.naam)}</b> (${l.sub == null ? 'prijs op aanvraag' : euro(l.sub)})<br><span class="muted">${esc(l.cols)}</span></li>`).join('')}</ul>

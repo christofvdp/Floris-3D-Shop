@@ -3,7 +3,8 @@
 import { CONFIG } from '../config.js';
 import { euro, isHttpsLink } from '../lib/util.js';
 import { naarKlantenlijst } from '../lib/klantenlijst.js';
-import { S, productById, colorOn } from './data.js';
+import { S, productById, colorOn, getRecolorer, dagen } from './data.js';
+import { choicesFor, loadImage } from '../lib/recolor.js';
 import { linePrice, montageText } from './mandje.js';
 
 /** sessionStorage-sleutel: de laatste bestelling, voor de bedankpagina. */
@@ -45,6 +46,8 @@ export function orderSummary(items) {
     const link = `\n   Printen via Bambu Lab: ${isHttpsLink(p.link) ? p.link.trim() : '(geen link ingevuld bij deze print)'}`;
     const prijsTxt = sub == null ? 'prijs op aanvraag' + (lp.montage ? ` + ${euro(lp.montage)} montage` : '') : euro(sub);
     return {
+      kleuren: colorOn(p) ? p.zones.map((z) => { const k = S.byColor[it.kleuren[z.id]]; return { zone: z.naam, naam: k?.naam || '?', hex: k?.hex || '#888888' }; }) : [],
+      montageTxt: mont, prijsTxt,
       text: `${i + 1}) ${it.aantal} x ${p.naam} — ${prijsTxt}\n   ${cols}${mont ? `\n   Montage: ${mont}` : ''}${link}`,
       naam: p.naam, aantal: it.aantal, cols: cols + (mont ? ` | ${mont}` : ''), sub, montage: lp.montage, print: lp.print,
       productie: p.productieprijs > 0 ? Math.round(p.productieprijs * it.aantal * 100) / 100 : null,
@@ -94,12 +97,71 @@ export async function sendOrder(items, klant) {
   if (!res.ok || data.success === false) throw new Error(data.message || 'Versturen mislukt');
 
   // Ook in de privé klantenlijst (Google Sheet). Mislukt dat, dan staat alles nog in de mail.
+  // Met e-mailadres: foto's in de gekozen kleuren mee, zodat de Sheet-app een bevestigingsmail kan sturen.
+  const fotos = klant.email ? await orderPhotos(items).catch(() => []) : [];
   naarKlantenlijst({
     bron: 'website', bestelnr: nr, naam: klant.naam, telefoon: klant.gsm, email: klant.email,
+    bevestiging: klant.email ? confirmationData(lines, total, fotos) : null,
     opmerking: [klant.overhandiging && `Overhandiging: ${klant.overhandiging}`, klant.opmerking].filter(Boolean).join(' | '),
     verkocht: false,
     regels: lines.map((l) => ({ product: l.naam, kleuren: l.cols, aantal: l.aantal, verkoopprijs: l.print, montage: l.montage, productieprijs: l.productie })),
   }).catch((e) => console.warn('Klantenlijst niet bereikt', e));
 
   return { nr, total, lines };
+}
+
+/**
+ * Gegevens voor de bevestigingsmail aan de klant (verstuurd door het Google Apps Script, zie docs/google-sheet/Code.gs).
+ * Alle tekst is hier al opgemaakt; het script zet ze ge-escaped in de mail.
+ */
+export function confirmationData(lines, total, fotos = []) {
+  const opAanvraag = lines.some((l) => l.sub == null);
+  return {
+    shop: S.inst.shopNaam || "Floris' 3D-shop",
+    verkoper: S.inst.verkoper || 'Floris',
+    levertijd: dagen(),
+    totaal: opAanvraag ? (total ? `${euro(total)} + prijs op aanvraag` : 'prijs op aanvraag') : euro(total),
+    regels: lines.map((l, i) => ({
+      naam: l.naam, aantal: l.aantal, prijs: l.prijsTxt, montage: l.montageTxt || '',
+      kleuren: l.kleuren, zoalsFoto: !l.kleuren.length, foto: fotos[i] || '',
+    })),
+  };
+}
+
+const FOTO_BREED = 480;   // px: scherp genoeg in een mail, klein genoeg om te versturen
+const MAX_FOTOS = 8;
+
+/**
+ * Per mandje-regel een JPEG (base64, zonder "data:"-voorvoegsel) van de print in de gekozen kleuren,
+ * op een witte achtergrond. Lukt een foto niet, dan staat er een lege tekst: de mail werkt dan zonder.
+ */
+export async function orderPhotos(items) {
+  const out = [];
+  for (const [i, it] of items.entries()) {
+    if (i >= MAX_FOTOS) { out.push(''); continue; }
+    out.push(await orderPhoto(it).catch(() => ''));
+  }
+  return out;
+}
+
+async function orderPhoto(it) {
+  const p = productById(it.productId);
+  if (!p) return '';
+  let src;
+  try {
+    const rc = await getRecolorer(p);
+    src = document.createElement('canvas');
+    src.width = rc.w; src.height = rc.h;
+    src.getContext('2d').putImageData(rc.render(choicesFor(p, it.kleuren, S.byColor), 0), 0, 0);
+  } catch {
+    src = await loadImage(p.foto); // geen zonemasker: dan de gewone foto
+  }
+  const w = Math.min(FOTO_BREED, src.width);
+  const h = Math.round(src.height * (w / src.width));
+  const c = document.createElement('canvas');
+  c.width = w; c.height = h;
+  const x = c.getContext('2d');
+  x.fillStyle = '#ffffff'; x.fillRect(0, 0, w, h); // doorzichtige delen worden wit in JPEG
+  x.drawImage(src, 0, 0, w, h);
+  return c.toDataURL('image/jpeg', 0.82).split(',')[1] || '';
 }
