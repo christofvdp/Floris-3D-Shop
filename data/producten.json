@@ -1,27 +1,6 @@
 {
   "producten": [
     {
-      "id": "zwaard",
-      "naam": "Draaizwaard",
-      "beschrijving": "Lang, gedraaid en gevaarlijk… voor pluisjes.",
-      "formaat": "",
-      "prijs": null,
-      "zichtbaar": false,
-      "kleurkeuze": true,
-      "link": "",
-      "opmerking": "",
-      "foto": "img/producten/zwaard.webp",
-      "masker": "img/producten/zwaard-zones.png",
-      "zones": [
-        {
-          "id": 1,
-          "naam": "Zwaard",
-          "fotokleur": "blauw",
-          "schaduw": 1
-        }
-      ]
-    },
-    {
       "id": "tissue",
       "naam": "Marshall tissuebox",
       "beschrijving": "Voor de liefhebbers van zware gitaren",
@@ -65,7 +44,7 @@
       "naam": "Tablet-houder",
       "beschrijving": "Past voor alle types\nTablet",
       "formaat": "",
-      "prijs": 5,
+      "prijs": 4.5,
       "zichtbaar": true,
       "kleurkeuze": true,
       "link": "https://makerworld.com/models/985191?appSharePlatform=copy",
@@ -90,49 +69,8 @@
       "printuren": 2,
       "platen": 1,
       "montage": false,
-      "fotos": []
-    },
-    {
-      "id": "moto",
-      "naam": "Racer op standaard",
-      "beschrijving": "Knie aan de grond, altijd in de bocht.",
-      "formaat": "",
-      "prijs": null,
-      "zichtbaar": false,
-      "kleurkeuze": true,
-      "link": "",
-      "opmerking": "",
-      "foto": "img/producten/moto.webp",
-      "masker": "img/producten/moto-zones.png",
-      "zones": [
-        {
-          "id": 1,
-          "naam": "Racer",
-          "fotokleur": "zilver",
-          "schaduw": 1
-        }
-      ]
-    },
-    {
-      "id": "skull",
-      "naam": "Schedel",
-      "beschrijving": "Staart je hele dag aan. Zegt niks.",
-      "formaat": "",
-      "prijs": null,
-      "zichtbaar": false,
-      "kleurkeuze": true,
-      "link": "",
-      "opmerking": "",
-      "foto": "img/producten/skull.webp",
-      "masker": "img/producten/skull-zones.png",
-      "zones": [
-        {
-          "id": 1,
-          "naam": "Schedel",
-          "fotokleur": "zwart",
-          "schaduw": 1
-        }
-      ]
+      "fotos": [],
+      "licentie": ""
     },
     {
       "id": "aansteker",
