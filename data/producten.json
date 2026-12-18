@@ -219,7 +219,7 @@
         "hoogte": 25,
         "diepte": 25
       },
-      "prijs": 8,
+      "prijs": 6.75,
       "productieprijs": 1.71,
       "gram": 66,
       "printuren": 7.3,
@@ -251,7 +251,8 @@
           "fotokleur": "indigopaars",
           "schaduw": 1
         }
-      ]
+      ],
+      "licentie": ""
     },
     {
       "id": "vlinderkam",
