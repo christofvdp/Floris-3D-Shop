@@ -19,8 +19,7 @@
           "fotokleur": "blauw",
           "schaduw": 1
         }
-      ],
-      "licentie": ""
+      ]
     },
     {
       "id": "tissue",
@@ -58,8 +57,7 @@
       "platen": 2,
       "productieprijs": 7.45,
       "montage": false,
-      "fotos": [],
-      "licentie": ""
+      "fotos": []
     },
     {
       "id": "gsm",
@@ -91,8 +89,7 @@
       "printuren": 2,
       "platen": 1,
       "montage": false,
-      "fotos": [],
-      "licentie": ""
+      "fotos": []
     },
     {
       "id": "moto",
@@ -113,8 +110,7 @@
           "fotokleur": "zilver",
           "schaduw": 1
         }
-      ],
-      "licentie": ""
+      ]
     },
     {
       "id": "skull",
@@ -135,8 +131,7 @@
           "fotokleur": "zwart",
           "schaduw": 1
         }
-      ],
-      "licentie": ""
+      ]
     },
     {
       "id": "aansteker",
@@ -172,8 +167,7 @@
       "platen": 1,
       "fotos": [
         "img/producten/aansteker-mxmzpzkl-extra1.jpg"
-      ],
-      "licentie": ""
+      ]
     },
     {
       "id": "fidget-cone",
@@ -207,8 +201,7 @@
           "fotokleur": "zwart",
           "schaduw": 1
         }
-      ],
-      "licentie": ""
+      ]
     },
     {
       "id": "flexibele-draak",
@@ -252,8 +245,7 @@
           "fotokleur": "indigopaars",
           "schaduw": 1
         }
-      ],
-      "licentie": ""
+      ]
     },
     {
       "id": "vlinderkam",
@@ -292,7 +284,7 @@
           "schaduw": 1
         }
       ],
-      "licentie": "Standard Digital File License (ontwerp: AbyssalCactus). Prints verkopen mag volgens MakerWorld enkel met een lidmaatschap bij de ontwerper. Enkel de kam-versie printen."
+      "licentie": "Licentie: Standard Digital File License (ontwerp: AbyssalCactus). Prints verkopen mag volgens MakerWorld enkel met een lidmaatschap bij de ontwerper. Enkel de kam-versie printen."
     },
     {
       "id": "tandenstokerlanceerder",
@@ -326,8 +318,53 @@
           "fotokleur": "bamboegroen",
           "schaduw": 1
         }
+      ]
+    },
+    {
+      "id": "cupbloom-bekerhouder",
+      "naam": "Cupbloom bekerhouder",
+      "beschrijving": "Een bloem met zes blaadjes waarmee je tot 6 bekers in één hand draagt: handig op een feestje, bbq of festival. De blaadjes klikken vast en een schroef in het midden houdt alles samen. Past voor bekers van ongeveer 60 mm. Geef elk blad een eigen kleur!",
+      "formaat": "",
+      "afmetingen": {},
+      "prijs": 7.5,
+      "productieprijs": 2.38,
+      "gram": 102,
+      "printuren": 3.7,
+      "platen": 2,
+      "montage": true,
+      "zichtbaar": false,
+      "kleurkeuze": true,
+      "link": "https://makerworld.com/models/2802616?appSharePlatform=copy",
+      "licentie": "MakerWorld Exclusive License (ontwerp: Thorbecke). Printprofiel: Cup Bloom PETG-profiel.",
+      "opmerking": "Bekers niet inbegrepen. Past voor bekers met een opening van ongeveer 60 mm.",
+      "foto": "img/producten/cupbloom-bekerhouder.jpg",
+      "masker": "img/producten/cupbloom-bekerhouder-zones.png",
+      "fotos": [
+        "img/producten/cupbloom-bekerhouder-extra1.jpg",
+        "img/producten/cupbloom-bekerhouder-extra2.jpg",
+        "img/producten/cupbloom-bekerhouder-extra3.jpg",
+        "img/producten/cupbloom-bekerhouder-extra4.jpg"
       ],
-      "licentie": ""
+      "zones": [
+        {
+          "id": 1,
+          "naam": "Gele blaadjes",
+          "fotokleur": "zilver",
+          "schaduw": 1
+        },
+        {
+          "id": 2,
+          "naam": "Oranje blaadjes",
+          "fotokleur": "zilver",
+          "schaduw": 1
+        },
+        {
+          "id": 3,
+          "naam": "Middenschroef",
+          "fotokleur": "zilver",
+          "schaduw": 1
+        }
+      ]
     },
     {
       "id": "tandenborstelhouder",
