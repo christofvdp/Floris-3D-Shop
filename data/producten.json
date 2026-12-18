@@ -246,6 +246,31 @@
           "schaduw": 1
         }
       ]
+    },
+    {
+      "id": "vlinderkam",
+      "naam": "Vlinderkam",
+      "beschrijving": "Klapt open en dicht zoals een balisong, maar met een kam in plaats van een mes. Volledig geprint, zonder metaal. Ideaal om trucjes te oefenen.",
+      "formaat": "",
+      "afmetingen": {
+        "hoogte": 143,
+        "breedte": 36,
+        "diepte": 13
+      },
+      "prijs": null,
+      "productieprijs": 4.63,
+      "gram": 85,
+      "printuren": 3.7,
+      "platen": 4,
+      "montage": true,
+      "zichtbaar": false,
+      "kleurkeuze": true,
+      "link": "https://makerworld.com/models/3396342?appSharePlatform=copy",
+      "opmerking": "Licentie: Standard Digital File License (ontwerp: AbyssalCactus). Prints verkopen mag volgens MakerWorld enkel met een lidmaatschap bij de ontwerper. Enkel de kam-versie printen.",
+      "foto": "",
+      "masker": "",
+      "fotos": [],
+      "zones": []
     }
   ]
 }
