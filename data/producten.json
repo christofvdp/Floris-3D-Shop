@@ -407,6 +407,42 @@
           "schaduw": 1
         }
       ]
+    },
+    {
+      "id": "motogp-racer",
+      "naam": "MotoGP-coureur in de bocht",
+      "beschrijving": "Een racer uit de jaren 2000 die diep in de bocht hangt. Uit één stuk geprint: een stoere decoratie voor op je bureau.",
+      "formaat": "",
+      "afmetingen": {},
+      "prijs": 4.5,
+      "productieprijs": 1.34,
+      "gram": 54,
+      "printuren": 5.42,
+      "platen": 1,
+      "montage": false,
+      "zichtbaar": false,
+      "kleurkeuze": true,
+      "link": "https://makerworld.com/models/2893931?appSharePlatform=copy",
+      "licentie": "Standard Digital File License (ontwerp: ShapeShift 3D Creations)",
+      "opmerking": "Decoratie, geen speelgoed: fijne onderdelen zoals het stuur kunnen afbreken.",
+      "foto": "img/producten/motogp-racer.jpg",
+      "masker": "img/producten/motogp-racer-zones.png",
+      "fotos": [
+        "img/producten/motogp-racer-extra1.jpg",
+        "img/producten/motogp-racer-extra2.jpg",
+        "img/producten/motogp-racer-extra3.jpg",
+        "img/producten/motogp-racer-extra4.jpg",
+        "img/producten/motogp-racer-extra5.jpg",
+        "img/producten/motogp-racer-extra6.jpg"
+      ],
+      "zones": [
+        {
+          "id": 1,
+          "naam": "Racer",
+          "fotokleur": "zilver",
+          "schaduw": 1.2
+        }
+      ]
     }
   ]
 }
