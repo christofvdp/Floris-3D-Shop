@@ -216,7 +216,7 @@ function testBevestiging() {
   CacheService.getScriptCache().remove('mail:' + String(d.email).toLowerCase()); // proefmails niet afremmen
   Logger.log(stuurBevestiging(d) ? 'Proefmail verstuurd naar ' + d.email : 'Niet verstuurd (zie logboek)');
 }
-var PROEFFOTO_URL = 'https://raw.githubusercontent.com/christofvdp/Floris-3D-Shop/claude/project-thread-9ai04g/docs/google-sheet/proeffoto.jpg';
+var PROEFFOTO_URL = 'https://raw.githubusercontent.com/christofvdp/Floris-3D-Shop/main/docs/google-sheet/proeffoto.jpg';
 
 /** Openen in de browser toont alleen dat het script werkt (geen gegevens). */
 function doGet() { return antwoord('Klantenlijst Floris: script werkt.'); }
