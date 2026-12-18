@@ -19,7 +19,8 @@
           "fotokleur": "blauw",
           "schaduw": 1
         }
-      ]
+      ],
+      "licentie": ""
     },
     {
       "id": "tissue",
@@ -57,7 +58,8 @@
       "platen": 2,
       "productieprijs": 7.45,
       "montage": false,
-      "fotos": []
+      "fotos": [],
+      "licentie": ""
     },
     {
       "id": "gsm",
@@ -89,7 +91,8 @@
       "printuren": 2,
       "platen": 1,
       "montage": false,
-      "fotos": []
+      "fotos": [],
+      "licentie": ""
     },
     {
       "id": "moto",
@@ -110,7 +113,8 @@
           "fotokleur": "zilver",
           "schaduw": 1
         }
-      ]
+      ],
+      "licentie": ""
     },
     {
       "id": "skull",
@@ -131,7 +135,8 @@
           "fotokleur": "zwart",
           "schaduw": 1
         }
-      ]
+      ],
+      "licentie": ""
     },
     {
       "id": "aansteker",
@@ -167,7 +172,8 @@
       "platen": 1,
       "fotos": [
         "img/producten/aansteker-mxmzpzkl-extra1.jpg"
-      ]
+      ],
+      "licentie": ""
     },
     {
       "id": "fidget-cone",
@@ -201,7 +207,8 @@
           "fotokleur": "zwart",
           "schaduw": 1
         }
-      ]
+      ],
+      "licentie": ""
     },
     {
       "id": "flexibele-draak",
@@ -245,7 +252,8 @@
           "fotokleur": "indigopaars",
           "schaduw": 1
         }
-      ]
+      ],
+      "licentie": ""
     },
     {
       "id": "vlinderkam",
@@ -266,7 +274,7 @@
       "zichtbaar": true,
       "kleurkeuze": true,
       "link": "https://makerworld.com/models/3396342?appSharePlatform=copy",
-      "opmerking": "Licentie: Standard Digital File License (ontwerp: AbyssalCactus). Prints verkopen mag volgens MakerWorld enkel met een lidmaatschap bij de ontwerper. Enkel de kam-versie printen.",
+      "opmerking": "",
       "foto": "img/producten/vlinderkam-mxshzxba.jpg",
       "masker": "img/producten/vlinderkam-mxshzxba-zones.png",
       "fotos": [],
@@ -283,7 +291,8 @@
           "fotokleur": "zwart",
           "schaduw": 1
         }
-      ]
+      ],
+      "licentie": "Standard Digital File License (ontwerp: AbyssalCactus). Prints verkopen mag volgens MakerWorld enkel met een lidmaatschap bij de ontwerper. Enkel de kam-versie printen."
     },
     {
       "id": "tandenstokerlanceerder",
@@ -315,6 +324,45 @@
           "id": 1,
           "naam": "Lanceerder",
           "fotokleur": "bamboegroen",
+          "schaduw": 1
+        }
+      ],
+      "licentie": ""
+    },
+    {
+      "id": "tandenborstelhouder",
+      "naam": "Tandenborstel- en tandpastahouder",
+      "beschrijving": "Houder voor je elektrische tandenborstel, met een beker voor de tandpasta. Het honingraatrooster laat water weglopen, de buitenkant is mooi glad.",
+      "formaat": "",
+      "afmetingen": {},
+      "prijs": 14,
+      "productieprijs": 4.56,
+      "gram": 169,
+      "printuren": 5.63,
+      "platen": 4,
+      "montage": true,
+      "zichtbaar": false,
+      "kleurkeuze": true,
+      "link": "https://makerworld.com/models/2799853?appSharePlatform=copy",
+      "opmerking": "Tandenborstel, laadvoet en tandpasta niet inbegrepen.",
+      "licentie": "Standard Digital File License (ontwerp: Shepherd). Remix van 'Electric toothbrush holder - waffle model' (MakerWorld 2424062).",
+      "foto": "img/producten/tandenborstelhouder.jpg",
+      "masker": "img/producten/tandenborstelhouder-zones.png",
+      "fotos": [
+        "img/producten/tandenborstelhouder-extra1.jpg",
+        "img/producten/tandenborstelhouder-extra2.jpg"
+      ],
+      "zones": [
+        {
+          "id": 1,
+          "naam": "Rand",
+          "fotokleur": "zilver",
+          "schaduw": 1
+        },
+        {
+          "id": 2,
+          "naam": "Bodem, rooster en beker",
+          "fotokleur": "zilver",
           "schaduw": 1
         }
       ]

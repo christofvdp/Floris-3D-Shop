@@ -97,6 +97,7 @@ Klikken worden met **één luisteraar per pagina** opgevangen (event delegation)
 | `montage` | `true` = koper kiest zelf monteren (gratis) of Floris monteert (+ rekensleutel.montage) |
 | `link` | Bambu Lab-link om te printen; enkel in de bestelmail, nooit voor de koper |
 | `opmerking` | tekst in een kader op de productpagina |
+| `licentie` | licentie en ontwerper van het model (intern): enkel in het beheer, nooit voor de koper |
 
 **instellingen.json** – `shopNaam`, `welkomTitel`, `welkomTekst`, `levertijdDagen`, `verkoper`, `contactEmail`
 en `rekensleutel` (`filamentPerKg`, `filamentToeslag` %, `kostPerUur`, `extraPlaat`, `montage`, `marge` %).
