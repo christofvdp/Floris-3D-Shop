@@ -47,7 +47,7 @@ export function orderSummary(items) {
     const prijsTxt = sub == null ? 'prijs op aanvraag' + (lp.montage ? ` + ${euro(lp.montage)} montage` : '') : euro(sub);
     return {
       kleuren: colorOn(p) ? p.zones.map((z) => { const k = S.byColor[it.kleuren[z.id]]; return { zone: z.naam, naam: k?.naam || '?', hex: k?.hex || '#888888' }; }) : [],
-      montageTxt: mont, prijsTxt,
+      montageTxt: mont, prijsTxt, bambu: isHttpsLink(p.link) ? p.link.trim() : '',
       text: `${i + 1}) ${it.aantal} x ${p.naam} — ${prijsTxt}\n   ${cols}${mont ? `\n   Montage: ${mont}` : ''}${link}`,
       naam: p.naam, aantal: it.aantal, cols: cols + (mont ? ` | ${mont}` : ''), sub, montage: lp.montage, print: lp.print,
       productie: p.productieprijs > 0 ? Math.round(p.productieprijs * it.aantal * 100) / 100 : null,
@@ -101,7 +101,7 @@ export async function sendOrder(items, klant) {
   const fotos = await orderPhotos(items).catch(() => []);
   naarKlantenlijst({
     bron: 'website', bestelnr: nr, naam: klant.naam, telefoon: klant.gsm, email: klant.email,
-    bevestiging: confirmationData(lines, total, fotos),
+    bevestiging: { ...confirmationData(lines, total, fotos), tips: klant.suggesties || '' },
     opmerking: [klant.overhandiging && `Overhandiging: ${klant.overhandiging}`, klant.opmerking].filter(Boolean).join(' | '),
     verkocht: false,
     regels: lines.map((l) => ({ product: l.naam, kleuren: l.cols, aantal: l.aantal, verkoopprijs: l.print, montage: l.montage, productieprijs: l.productie })),
@@ -122,7 +122,7 @@ export function confirmationData(lines, total, fotos = []) {
     levertijd: dagen(),
     totaal: opAanvraag ? (total ? `${euro(total)} + prijs op aanvraag` : 'prijs op aanvraag') : euro(total),
     regels: lines.map((l, i) => ({
-      naam: l.naam, aantal: l.aantal, prijs: l.prijsTxt, montage: l.montageTxt || '',
+      naam: l.naam, aantal: l.aantal, prijs: l.prijsTxt, montage: l.montageTxt || '', link: l.bambu || '',
       kleuren: l.kleuren, zoalsFoto: !l.kleuren.length, foto: fotos[i] || '',
     })),
   };
