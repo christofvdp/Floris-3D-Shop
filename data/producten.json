@@ -139,7 +139,7 @@
       "naam": "Aansteker in pistoolvorm",
       "beschrijving": "Klik en… vuur. Het kleine soort.",
       "formaat": "",
-      "prijs": 8,
+      "prijs": 6.5,
       "zichtbaar": true,
       "kleurkeuze": true,
       "link": "https://makerworld.com/models/615483?appSharePlatform=copy",
@@ -167,10 +167,9 @@
       "montage": true,
       "platen": 2,
       "fotos": [
-        "img/producten/aansteker-mxmzpzkl-extra1.jpg",
         "img/producten/aansteker-extra2.gif",
-        "img/producten/aansteker-extra3.jpg",
-        "img/producten/aansteker-extra4.jpg"
+        "img/producten/aansteker-mxmzpzkl-extra1.jpg",
+        "img/producten/aansteker-extra3.jpg"
       ],
       "licentie": "Standard Digital File License (ontwerp: Sakul). Een commerciële licentie kan via een lidmaatschap bij de ontwerper."
     },
