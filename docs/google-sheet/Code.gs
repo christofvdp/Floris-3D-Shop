@@ -30,7 +30,6 @@ function instellen() {
   sh.getRange('A:A').setNumberFormat('dd/mm/yyyy hh:mm');
   sh.getRange('E:E').setNumberFormat('@');               // telefoon als tekst (houdt de 0 vooraan)
   sh.getRange('J:M').setNumberFormat('€ #,##0.00');
-  sh.getRange('N2:N').insertCheckboxes();
   if (!sh.getFilter()) sh.getRange(1, 1, sh.getMaxRows(), KOLOMMEN.length).createFilter();
   sh.autoResizeColumns(1, KOLOMMEN.length);
 
@@ -38,14 +37,23 @@ function instellen() {
   kl.clear();
   kl.getRange('A1').setValue('Overzicht per klant (alleen regels met "Effectief verkocht" aangevinkt)').setFontWeight('bold');
   kl.getRange('A3').setFormula(
-    "=QUERY(" + TAB_VERKOPEN + "!A1:O, \"select D, E, F, count(G), sum(I), sum(J), sum(K), sum(M), max(A) " +
+    "=QUERY(" + TAB_VERKOPEN + "!A1:O; \"select D, E, F, count(G), sum(I), sum(J), sum(K), sum(M), max(A) " +
     "where D is not null and N = true group by D, E, F order by sum(M) desc " +
     "label D 'Naam', E 'Telefoon', F 'E-mail', count(G) 'Aankopen', sum(I) 'Stuks', sum(J) 'Omzet prints', " +
-    "sum(K) 'Omzet montage', sum(M) 'Winst', max(A) 'Laatste aankoop'\", 1)");
+    "sum(K) 'Omzet montage', sum(M) 'Winst', max(A) 'Laatste aankoop'\"; 1)");
   kl.setFrozenRows(3);
 
   var blad1 = ss.getSheetByName('Blad1') || ss.getSheetByName('Sheet1');
   if (blad1 && ss.getSheets().length > 2 && blad1.getLastRow() === 0) ss.deleteSheet(blad1);
+}
+
+/** Laatste rij met een datum in kolom A (lege vinkjes verderop tellen niet mee). */
+function laatsteRij(sh) {
+  var n = sh.getLastRow();
+  if (n < 2) return 1;
+  var a = sh.getRange(1, 1, n, 1).getValues();
+  for (var i = a.length - 1; i >= 1; i--) if (a[i][0] !== '' && a[i][0] !== null) return i + 1;
+  return 1;
 }
 
 /** Ontvangt een POST van de website of het beheer. */
@@ -66,10 +74,11 @@ function doPost(e) {
         tekst(r.product, 80), tekst(r.kleuren, 300), getal(r.aantal) || 1, getal(r.verkoopprijs), getal(r.montage) || 0,
         getal(r.productieprijs), '', d.verkocht === true, tekst(d.opmerking, 500)];
     });
-    var start = sh.getLastRow() + 1;
+    var start = laatsteRij(sh) + 1;
     sh.getRange(start, 1, rijen.length, KOLOMMEN.length).setValues(rijen);
     // Winst = verkoopprijs + montage − productieprijs (leeg zolang de verkoopprijs ontbreekt, bv. "op aanvraag")
-    sh.getRange(start, 13, rijen.length, 1).setFormulaR1C1('=IF(RC[-3]="","",RC[-3]+RC[-2]-N(RC[-1]))');
+    var formules = rijen.map(function (_, i) { var r = start + i; return ['=IF(J' + r + '="";"";J' + r + '+K' + r + '-N(L' + r + '))']; });
+    sh.getRange(start, 13, rijen.length, 1).setFormulas(formules);
     sh.getRange(start, 14, rijen.length, 1).insertCheckboxes();
     for (var i = 0; i < rijen.length; i++) sh.getRange(start + i, 14).setValue(rijen[i][13]);
     // Bestelling van de website: Floris krijgt de foto's in de gekozen kleuren,
@@ -91,7 +100,7 @@ function doPost(e) {
 // ---------- Mail met foto's aan de verkoper ----------
 // Bij elke bestelling van de website: zo ziet Floris welk onderdeel welke kleur moet krijgen.
 // Leeg = het Google-account van wie dit script beheert.
-var VERKOPER_EMAIL = '';
+var VERKOPER_EMAIL = '';   // bv. 'floris@voorbeeld.be'
 
 function stuurVerkoper(d) {
   try {
@@ -102,7 +111,12 @@ function stuurVerkoper(d) {
     if (!aan || MailApp.getRemainingDailyQuota() < 2) return false;
     var tabel = productTabel((b.regels || []).slice(0, 30), 300);
     var info = [['Bestelnummer', nr], ['Naam', platteTekst(d.naam, 80)], ['Gsm', platteTekst(d.telefoon, 20)],
-      ['E-mail', platteTekst(d.email, 120) || '-'], ['Opmerking', platteTekst(d.opmerking, 500) || '-']];
+      ['E-mail', platteTekst(d.email, 120) || '-'], ['Opmerking', platteTekst(d.opmerking, 500) || '-'],
+      ['Tips voor de site', platteTekst(b.tips, 500) || '-']];
+    var links = (b.regels || []).slice(0, 30).map(function (r) {
+      var u = String(r.link || '').trim();
+      return /^https:\/\/\S+$/.test(u) ? '<li>' + html(r.naam) + ': <a href="' + html(u) + '">Bambu Lab-bestand</a></li>' : '';
+    }).join('');
     var htmlMail = '<div style="font-family:Arial,Helvetica,sans-serif;color:#1f2937;max-width:600px;line-height:1.5">' +
       '<h2 style="color:#2450D8;margin:0 0 10px">🛒 Bestelling ' + html(nr) + ': zo moet je ze printen</h2>' +
       '<table role="presentation" cellpadding="0" cellspacing="0" style="font-size:15px">' +
@@ -110,7 +124,8 @@ function stuurVerkoper(d) {
       '</table>' +
       '<table role="presentation" cellpadding="0" cellspacing="0" style="width:100%;border-collapse:collapse;margin-top:10px">' + tabel.html + '</table>' +
       '<p style="font-size:16px;border-top:2px solid #e5e7eb;padding-top:10px"><b>Totaal: ' + html(b.totaal) + '</b></p>' +
-      '<p style="color:#666">De Bambu Lab-links staan in de bestelmail van Web3Forms. Alles staat ook in de Google Sheet.</p></div>';
+      (links ? '<h3 style="margin:16px 0 4px">Printbestanden</h3><ul>' + links + '</ul>' : '') +
+      '<p style="color:#666">Alles staat ook in de Google Sheet.</p></div>';
     var tekstMail = info.map(function (x) { return x[0] + ': ' + x[1]; }).join('\n') + '\n\n' +
       (b.regels || []).map(function (r) {
         return '- ' + (Number(r.aantal) || 1) + ' x ' + platteTekst(r.naam, 80) + ': ' +
@@ -270,6 +285,7 @@ function testBevestiging() {
   d.telefoon = '0470 00 00 00';
   Logger.log(stuurBevestiging(d) ? 'Proefmail klant verstuurd naar ' + d.email : 'Proefmail klant niet verstuurd (zie logboek)');
   Logger.log(stuurVerkoper(d) ? 'Proefmail verkoper verstuurd' : 'Proefmail verkoper niet verstuurd (zie logboek)');
+  CacheService.getScriptCache().remove('mail:' + String(d.email).toLowerCase()); // een echte proefbestelling mag meteen daarna
 }
 var PROEFFOTO_URL = 'https://raw.githubusercontent.com/christofvdp/Floris-3D-Shop/main/docs/google-sheet/proeffoto.jpg';
 
