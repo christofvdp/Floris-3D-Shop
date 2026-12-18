@@ -160,14 +160,18 @@
         }
       ],
       "afmetingen": {},
-      "gram": 81,
-      "productieprijs": 1.5,
-      "printuren": 3,
+      "gram": 83,
+      "productieprijs": 2.04,
+      "printuren": 3.1,
       "montage": true,
-      "platen": 1,
+      "platen": 2,
       "fotos": [
-        "img/producten/aansteker-mxmzpzkl-extra1.jpg"
-      ]
+        "img/producten/aansteker-mxmzpzkl-extra1.jpg",
+        "img/producten/aansteker-extra2.gif",
+        "img/producten/aansteker-extra3.jpg",
+        "img/producten/aansteker-extra4.jpg"
+      ],
+      "licentie": "Standard Digital File License (ontwerp: Sakul). Een commerciële licentie kan via een lidmaatschap bij de ontwerper."
     },
     {
       "id": "fidget-cone",
