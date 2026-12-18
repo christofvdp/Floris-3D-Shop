@@ -32,3 +32,11 @@ export const reduceMotion = typeof matchMedia === 'function' && matchMedia('(pre
 
 /** Percentage in Belgische notatie, bv. "87,5%". */
 export const pct = (n) => n.toLocaleString('nl-BE', { maximumFractionDigits: 1 }) + '%';
+
+/** Hexcode van een kleur netjes maken: "e4bd68", "#E4BD68" of "#fa0" → "#E4BD68" / "#FFAA00". Ongeldig → null. */
+export function normalizeHex(s) {
+  const m = String(s ?? '').trim().replace(/^#/, '').match(/^([0-9a-f]{3}|[0-9a-f]{6})$/i);
+  if (!m) return null;
+  const h = m[1].length === 3 ? [...m[1]].map((c) => c + c).join('') : m[1];
+  return '#' + h.toUpperCase();
+}
