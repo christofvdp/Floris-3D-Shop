@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { esc, todayISO, isHttpsLink } from '../../js/lib/util.js';
+import { esc, todayISO, isHttpsLink, normalizeHex } from '../../js/lib/util.js';
 import { setData, sizeText, hasPrice } from '../../js/shop/data.js';
 import { cart, checkItem, linePrice, totalText } from '../../js/shop/mandje.js';
 import { normalizePhone, orderNumber, orderSummary } from '../../js/shop/bestelling.js';
@@ -99,4 +99,13 @@ test('offerte: nummer en mailtekst', () => {
   assert.match(m, /Gsm: 0470123456/);
   assert.match(m, /E-mail: a@b\.be/);
   assert.match(m, /\/inputfloris3dshop/);
+});
+
+test('normalizeHex maakt hexcodes netjes en weigert onzin', () => {
+  assert.equal(normalizeHex('e4bd68'), '#E4BD68');
+  assert.equal(normalizeHex(' #E4BD68 '), '#E4BD68');
+  assert.equal(normalizeHex('#fa0'), '#FFAA00');
+  assert.equal(normalizeHex('#12345'), null);
+  assert.equal(normalizeHex('#GGGGGG'), null);
+  assert.equal(normalizeHex(''), null);
 });

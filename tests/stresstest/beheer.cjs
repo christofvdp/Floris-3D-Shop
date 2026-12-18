@@ -128,6 +128,31 @@ const json = (page, f) => JSON.parse(page.gh.files[f].toString());
     await page.context().close();
   }
 
+  // 2b. Kleuren via hexcode: nieuwe kleur met getypte code, foute code, bestaande kleur aanpassen
+  {
+    const page = await newPage(browser);
+    await setup(page);
+    const form = '[data-form="add-color"]';
+    await page.fill(`${form} input[name="naam"]`, 'Mintgroen');
+    await page.fill(`${form} .hexcode`, 'a1e3c5');
+    const picker = await page.inputValue(`${form} input[type=color]`);
+    await page.click(`${form} button[type=submit]`);
+    await page.fill(`${form} input[name="naam"]`, 'Fout');
+    await page.fill(`${form} .hexcode`, '#12ZZ');
+    const invalid = await page.getAttribute(`${form} .hexcode`, 'aria-invalid');
+    await page.click(`${form} button[type=submit]`);
+    await page.fill('.adm-color:nth-child(1) .hexcode', '#fa0');
+    await page.locator('.adm-color:nth-child(1) .hexcode').blur();
+    const tidy = await page.inputValue('.adm-color:nth-child(1) .hexcode');
+    const sw = await page.evaluate(() => document.querySelector('.adm-color:nth-child(1) .sw').style.getPropertyValue('--c'));
+    await save(page);
+    const k = json(page, 'data/kleuren.json').kleuren;
+    const mint = k.find((c) => c.naam === 'Mintgroen');
+    const ok = mint?.hex === '#A1E3C5' && picker === '#a1e3c5' && invalid === 'true' && !k.some((c) => c.naam === 'Fout') && k[0].hex === '#FFAA00' && tidy === '#FFAA00' && sw === '#FFAA00';
+    log('Kleur toevoegen en aanpassen via hexcode', ok && page.errors.length === 0, `fout toegevoegd: ${k.some((c) => c.naam === 'Fout')}; nieuw: ${mint?.hex}; vakje: ${picker}; fout geweigerd: ${invalid}; eerste: ${k[0].hex} (${tidy}, staal ${sw}); ${page.errors.join('|')}`);
+    await page.context().close();
+  }
+
   // 3. Opslaan als iemand anders net iets opsloeg (conflict) → foutmelding, opnieuw lukt
   {
     const page = await newPage(browser);
