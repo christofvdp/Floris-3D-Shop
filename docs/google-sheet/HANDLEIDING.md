@@ -46,7 +46,7 @@ afzendernaam de naam van de shop. Antwoordt de klant, dan komt dat in die mailbo
 Eenmalig nodig na het bijwerken van `Code.gs`:
 
 1. Kies bovenaan in Apps Script de functie **testBevestiging** en klik **▶ Uitvoeren**. Google vraagt één keer
-   toestemming om mail te versturen: klik **Toestemming geven**. Je krijgt een proefmail in je eigen mailbox.
+   toestemming om mail te versturen en de proeffoto op te halen: klik **Toestemming geven**. Je krijgt een proefmail met een ingekleurde voorbeeldfoto in je eigen mailbox.
 2. **Implementeren → Implementaties beheren → ✏️ → Versie: Nieuwe versie → Implementeren** (URL blijft dezelfde).
 
 Tegen misbruik stuurt het script hoogstens 20 mails per dag (`MAX_MAILS_PER_DAG`) en één mail per adres per

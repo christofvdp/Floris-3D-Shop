@@ -199,14 +199,24 @@ function html(v) {
   });
 }
 
-/** Proefmail naar jezelf: kies deze functie bovenaan in Apps Script en klik ▶ Uitvoeren (vraagt één keer toestemming om mail te sturen). */
+/**
+ * Proefmail naar jezelf: kies deze functie bovenaan in Apps Script en klik ▶ Uitvoeren.
+ * Google vraagt één keer toestemming om mail te sturen en om de proeffoto van GitHub op te halen.
+ * De proeffoto is een aansteker in cyaan en oranje, zoals de website die bij een echte bestelling inkleurt.
+ */
 function testBevestiging() {
+  var foto = '';
+  try {
+    foto = Utilities.base64Encode(UrlFetchApp.fetch(PROEFFOTO_URL).getBlob().getBytes());
+  } catch (e) { Logger.log('Proeffoto niet gevonden: ' + e); }
   var d = { naam: 'Test', email: Session.getActiveUser().getEmail(), bestelnr: 'F261218-TST',
-    bevestiging: { shop: "Floris' 3D-shop", verkoper: 'Floris', levertijd: 5, totaal: '€ 17,50',
-      regels: [{ naam: 'Marshall tissuebox', aantal: 1, prijs: '€ 17,50', montage: '',
-        kleuren: [{ zone: 'Kast', naam: 'Zwart', hex: '#000000' }, { zone: 'Logo & lijn', naam: 'Goud', hex: '#E4BD68' }], foto: '' }] } };
+    bevestiging: { shop: "Floris' 3D-shop", verkoper: 'Floris', levertijd: 5, totaal: '€ 6,50',
+      regels: [{ naam: 'Aansteker in pistoolvorm', aantal: 1, prijs: '€ 6,50', montage: 'Zelf monteren',
+        kleuren: [{ zone: 'Body', naam: 'Cyaan', hex: '#0086D6' }, { zone: 'Trekker', naam: 'Pompoenoranje', hex: '#FF9016' }], foto: foto }] } };
+  CacheService.getScriptCache().remove('mail:' + String(d.email).toLowerCase()); // proefmails niet afremmen
   Logger.log(stuurBevestiging(d) ? 'Proefmail verstuurd naar ' + d.email : 'Niet verstuurd (zie logboek)');
 }
+var PROEFFOTO_URL = 'https://raw.githubusercontent.com/christofvdp/Floris-3D-Shop/claude/project-thread-9ai04g/docs/google-sheet/proeffoto.jpg';
 
 /** Openen in de browser toont alleen dat het script werkt (geen gegevens). */
 function doGet() { return antwoord('Klantenlijst Floris: script werkt.'); }
