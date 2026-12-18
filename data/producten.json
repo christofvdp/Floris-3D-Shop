@@ -340,7 +340,7 @@
       "printuren": 3.7,
       "platen": 2,
       "montage": true,
-      "zichtbaar": false,
+      "zichtbaar": true,
       "kleurkeuze": true,
       "link": "https://makerworld.com/models/2802616?appSharePlatform=copy",
       "licentie": "MakerWorld Exclusive License (ontwerp: Thorbecke). Printprofiel: Cup Bloom PETG-profiel.",
@@ -371,7 +371,7 @@
       "printuren": 5.63,
       "platen": 4,
       "montage": true,
-      "zichtbaar": false,
+      "zichtbaar": true,
       "kleurkeuze": true,
       "link": "https://makerworld.com/models/2799853?appSharePlatform=copy",
       "opmerking": "Tandenborstel, laadvoet en tandpasta niet inbegrepen.",
@@ -403,7 +403,7 @@
       "beschrijving": "Een racer uit de jaren 2000 die diep in de bocht hangt. Uit één stuk geprint: een stoere decoratie voor op je bureau.",
       "formaat": "",
       "afmetingen": {},
-      "prijs": 4.5,
+      "prijs": 4.96,
       "productieprijs": 1.34,
       "gram": 54,
       "printuren": 5.42,
@@ -418,11 +418,8 @@
       "masker": "img/producten/motogp-racer-zones.png",
       "fotos": [
         "img/producten/motogp-racer-extra1.jpg",
-        "img/producten/motogp-racer-extra2.jpg",
         "img/producten/motogp-racer-extra3.jpg",
-        "img/producten/motogp-racer-extra4.jpg",
-        "img/producten/motogp-racer-extra5.jpg",
-        "img/producten/motogp-racer-extra6.jpg"
+        "img/producten/motogp-racer-extra4.jpg"
       ],
       "zones": [
         {
