@@ -158,7 +158,7 @@ export function drawEditor() {
             </div>
           </fieldset>
           <div class="field"><label for="e-link">Bambu Lab-link om te printen <span class="hint">komt alleen in de bestelmail, de koper ziet hem niet</span></label><input id="e-link" type="url" data-d="link" value="${esc(d.link || '')}" placeholder="https://makerworld.com/…" maxlength="300"></div>
-          <div class="field"><label for="e-lic">Licentie en ontwerper <span class="hint">intern, de koper ziet dit niet</span></label><input id="e-lic" data-d="licentie" value="${esc(d.licentie || '')}" placeholder="Bv. Standard Digital File License (ontwerp: …)" maxlength="300"></div>
+          <div class="field"><label for="e-lic">Licentie en ontwerper <span class="hint">intern: enkel zichtbaar in het beheer, de koper ziet dit niet</span></label><textarea id="e-lic" data-d="licentie" maxlength="600" placeholder="Bv. Standard Digital File License (ontwerp: …)">${esc(d.licentie || '')}</textarea></div>
           <div class="field"><label for="e-opm">Opmerking voor de koper <span class="hint">staat op de productpagina</span></label><textarea id="e-opm" data-d="opmerking" maxlength="600" placeholder="Bv. ongeveer 70 cm lang. Geen speelgoed voor kleine kinderen.">${esc(d.opmerking || '')}</textarea></div>
           <label class="check"><input type="checkbox" data-d="kleurkeuze" ${d.kleurkeuze !== false ? 'checked' : ''}> Koper mag zelf de kleuren kiezen</label>
           <label class="check"><input type="checkbox" data-d="zichtbaar" ${d.zichtbaar !== false ? 'checked' : ''}> Zichtbaar in de shop</label>
