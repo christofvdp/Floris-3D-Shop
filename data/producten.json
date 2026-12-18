@@ -443,6 +443,42 @@
           "schaduw": 1.2
         }
       ]
+    },
+    {
+      "id": "boekpaginahouder",
+      "naam": "Boekpaginahouder",
+      "beschrijving": "Lees met één hand! Je duim gaat door de ring en de twee vleugels houden je boek open, zodat de bladzijden niet dichtklappen. De ring draait vrij rond, dus je duim zit altijd comfortabel. Wordt in één stuk geprint, met de draaiende ring er al in: niets te monteren. Handig voor lezers, studenten en stripfans.",
+      "formaat": "",
+      "afmetingen": {},
+      "prijs": 1,
+      "productieprijs": 0.23,
+      "gram": 12,
+      "printuren": 0.45,
+      "platen": 1,
+      "montage": false,
+      "zichtbaar": false,
+      "kleurkeuze": true,
+      "link": "https://makerworld.com/models/1687004?appSharePlatform=copy",
+      "licentie": "Standard Digital File License (ontwerp: fifindr). Printprofiel: Boekpaghouder - 22 mm (0.2mm laag, 2 wanden, 15% infill). Er is ook een profiel met een ring van 25 mm.",
+      "opmerking": "Ring van 22 mm voor de duim.",
+      "foto": "img/producten/boekpaginahouder.jpg",
+      "masker": "img/producten/boekpaginahouder-zones.png",
+      "fotos": [
+        "img/producten/boekpaginahouder-extra1.mp4",
+        "img/producten/boekpaginahouder-extra2.jpg",
+        "img/producten/boekpaginahouder-extra3.jpg",
+        "img/producten/boekpaginahouder-extra4.jpg",
+        "img/producten/boekpaginahouder-extra5.jpg",
+        "img/producten/boekpaginahouder-extra6.jpg"
+      ],
+      "zones": [
+        {
+          "id": 1,
+          "naam": "Houder",
+          "fotokleur": "zilver",
+          "schaduw": 1
+        }
+      ]
     }
   ]
 }
