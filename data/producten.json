@@ -160,14 +160,18 @@
         }
       ],
       "afmetingen": {},
-      "gram": 81,
-      "productieprijs": 1.5,
-      "printuren": 3,
+      "gram": 83,
+      "productieprijs": 2.04,
+      "printuren": 3.1,
       "montage": true,
-      "platen": 1,
+      "platen": 2,
       "fotos": [
-        "img/producten/aansteker-mxmzpzkl-extra1.jpg"
-      ]
+        "img/producten/aansteker-mxmzpzkl-extra1.jpg",
+        "img/producten/aansteker-extra2.gif",
+        "img/producten/aansteker-extra3.jpg",
+        "img/producten/aansteker-extra4.jpg"
+      ],
+      "licentie": "Standard Digital File License (ontwerp: Sakul). Een commerciële licentie kan via een lidmaatschap bij de ontwerper."
     },
     {
       "id": "fidget-cone",
@@ -266,7 +270,7 @@
       "zichtbaar": true,
       "kleurkeuze": true,
       "link": "https://makerworld.com/models/3396342?appSharePlatform=copy",
-      "opmerking": "Licentie: Standard Digital File License (ontwerp: AbyssalCactus). Prints verkopen mag volgens MakerWorld enkel met een lidmaatschap bij de ontwerper. Enkel de kam-versie printen.",
+      "opmerking": "",
       "foto": "img/producten/vlinderkam-mxshzxba.jpg",
       "masker": "img/producten/vlinderkam-mxshzxba-zones.png",
       "fotos": [],
@@ -283,7 +287,8 @@
           "fotokleur": "zwart",
           "schaduw": 1
         }
-      ]
+      ],
+      "licentie": "Standard Digital File License (ontwerp: AbyssalCactus). Prints verkopen mag volgens MakerWorld enkel met een lidmaatschap bij de ontwerper. Enkel de kam-versie printen."
     },
     {
       "id": "tandenstokerlanceerder",
