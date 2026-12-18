@@ -43,10 +43,14 @@ bestelnummer, een foto van elke print in de gekozen kleuren (met kleurbolletjes)
 het beheer en hoe het verder gaat. De mail vertrekt vanaf het Google-account dat het script beheert, met als
 afzendernaam de naam van de shop. Antwoordt de klant, dan komt dat in die mailbox terecht.
 
+Bij **elke** bestelling van de website krijgt ook de verkoper een mail met dezelfde ingekleurde foto's en
+per onderdeel de gekozen kleur, zodat hij weet hoe hij moet printen. Die mail gaat naar `VERKOPER_EMAIL`
+bovenaan de verkopersmail-functie, of (leeg) naar het Google-account van het script.
+
 Eenmalig nodig na het bijwerken van `Code.gs`:
 
 1. Kies bovenaan in Apps Script de functie **testBevestiging** en klik **▶ Uitvoeren**. Google vraagt één keer
-   toestemming om mail te versturen en de proeffoto op te halen: klik **Toestemming geven**. Je krijgt een proefmail met een ingekleurde voorbeeldfoto in je eigen mailbox.
+   toestemming om mail te versturen en de proeffoto op te halen: klik **Toestemming geven**. Je krijgt twee proefmails met een ingekleurde voorbeeldfoto in je eigen mailbox: die van de klant en die van de verkoper.
 2. **Implementeren → Implementaties beheren → ✏️ → Versie: Nieuwe versie → Implementeren** (URL blijft dezelfde).
 
 Tegen misbruik stuurt het script hoogstens 20 mails per dag (`MAX_MAILS_PER_DAG`) en één mail per adres per

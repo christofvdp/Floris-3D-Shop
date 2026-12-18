@@ -72,16 +72,60 @@ function doPost(e) {
     sh.getRange(start, 13, rijen.length, 1).setFormulaR1C1('=IF(RC[-3]="","",RC[-3]+RC[-2]-N(RC[-1]))');
     sh.getRange(start, 14, rijen.length, 1).insertCheckboxes();
     for (var i = 0; i < rijen.length; i++) sh.getRange(start + i, 14).setValue(rijen[i][13]);
-    // Bestelling van de website met e-mailadres: de klant krijgt een bevestiging (met foto's en bestelnummer).
+    // Bestelling van de website: Floris krijgt de foto's in de gekozen kleuren,
+    // en met e-mailadres krijgt de klant een bevestiging (met foto's en bestelnummer).
     if (bron === 'website' && d.bevestiging) {
-      var gelukt = stuurBevestiging(d);
-      sh.getRange(start, 15).setValue(tekst([tekst(d.opmerking, 400), gelukt ? 'Bevestiging gemaild' : 'Geen bevestiging gemaild'].filter(String).join(' | '), 500));
+      var notities = [tekst(d.opmerking, 400)];
+      notities.push(stuurVerkoper(d) ? "Foto's naar verkoper" : "Geen foto's naar verkoper");
+      if (String(d.email || '').trim()) notities.push(stuurBevestiging(d) ? 'Bevestiging gemaild' : 'Geen bevestiging gemaild');
+      sh.getRange(start, 15).setValue(tekst(notities.filter(String).join(' | '), 500));
     }
     return antwoord('ok');
   } catch (err) {
     return antwoord('fout: ' + err);
   } finally {
     lock.releaseLock();
+  }
+}
+
+// ---------- Mail met foto's aan de verkoper ----------
+// Bij elke bestelling van de website: zo ziet Floris welk onderdeel welke kleur moet krijgen.
+// Leeg = het Google-account van wie dit script beheert.
+var VERKOPER_EMAIL = '';
+
+function stuurVerkoper(d) {
+  try {
+    var b = d.bevestiging || {};
+    var nr = tekst(d.bestelnr, 30);
+    if (!/^F\d{6}-[A-Z0-9]{3}$/.test(nr)) return false;
+    var aan = VERKOPER_EMAIL || Session.getEffectiveUser().getEmail();
+    if (!aan || MailApp.getRemainingDailyQuota() < 2) return false;
+    var tabel = productTabel((b.regels || []).slice(0, 30), 300);
+    var info = [['Bestelnummer', nr], ['Naam', platteTekst(d.naam, 80)], ['Gsm', platteTekst(d.telefoon, 20)],
+      ['E-mail', platteTekst(d.email, 120) || '-'], ['Opmerking', platteTekst(d.opmerking, 500) || '-']];
+    var htmlMail = '<div style="font-family:Arial,Helvetica,sans-serif;color:#1f2937;max-width:600px;line-height:1.5">' +
+      '<h2 style="color:#2450D8;margin:0 0 10px">🛒 Bestelling ' + html(nr) + ': zo moet je ze printen</h2>' +
+      '<table role="presentation" cellpadding="0" cellspacing="0" style="font-size:15px">' +
+      info.map(function (x) { return '<tr><td style="padding:2px 12px 2px 0;color:#666">' + html(x[0]) + '</td><td><b>' + html(x[1]) + '</b></td></tr>'; }).join('') +
+      '</table>' +
+      '<table role="presentation" cellpadding="0" cellspacing="0" style="width:100%;border-collapse:collapse;margin-top:10px">' + tabel.html + '</table>' +
+      '<p style="font-size:16px;border-top:2px solid #e5e7eb;padding-top:10px"><b>Totaal: ' + html(b.totaal) + '</b></p>' +
+      '<p style="color:#666">De Bambu Lab-links staan in de bestelmail van Web3Forms. Alles staat ook in de Google Sheet.</p></div>';
+    var tekstMail = info.map(function (x) { return x[0] + ': ' + x[1]; }).join('\n') + '\n\n' +
+      (b.regels || []).map(function (r) {
+        return '- ' + (Number(r.aantal) || 1) + ' x ' + platteTekst(r.naam, 80) + ': ' +
+          ((r.kleuren || []).map(function (k) { return platteTekst(k.zone, 40) + ' = ' + platteTekst(k.naam, 40); }).join(', ') || 'kleuren zoals op de foto');
+      }).join('\n');
+    MailApp.sendEmail({
+      to: aan,
+      subject: "📸 Foto's bij bestelling " + nr + ' – ' + platteTekst(d.naam, 40),
+      body: tekstMail, htmlBody: htmlMail, inlineImages: tabel.fotos,
+      name: platteTekst(b.shop, 60) || "Floris' 3D-shop",
+    });
+    return true;
+  } catch (err) {
+    console.error('Mail aan verkoper niet verstuurd: ' + err);
+    return false;
   }
 }
 
@@ -124,22 +168,17 @@ function stuurBevestiging(d) {
   }
 }
 
-/** Maakt de mail als HTML (met foto's als inline-afbeeldingen) en als gewone tekst. */
-function bevestigingsMail(d, b, nr) {
-  var verkoper = platteTekst(b.verkoper, 40) || 'Floris';
-  var shop = platteTekst(b.shop, 60) || "Floris' 3D-shop";
-  var dagenTxt = Math.max(1, Math.min(60, Math.round(Number(b.levertijd) || 5)));
+/** Tabelrijen per print (foto + kleurbolletjes + prijs) en de foto's als inline-afbeeldingen. */
+function productTabel(regels, breed) {
+  breed = breed || 160;
   var fotos = {};
-  var regels = (b.regels || []).slice(0, 30);
-  var blauw = '#2450D8';
-
-  var htmlRegels = regels.map(function (r, i) {
+  var html_ = regels.map(function (r, i) {
     var foto = '';
     var b64 = String(r.foto || '');
     if (b64 && b64.length < 400000 && /^[A-Za-z0-9+\/=]+$/.test(b64)) {
       try {
         fotos['foto' + i] = Utilities.newBlob(Utilities.base64Decode(b64), 'image/jpeg', 'print-' + (i + 1) + '.jpg');
-        foto = '<img src="cid:foto' + i + '" width="160" alt="" style="display:block;width:160px;max-width:100%;border-radius:12px;background:#fff">';
+        foto = '<img src="cid:foto' + i + '" width="' + breed + '" alt="" style="display:block;width:' + breed + 'px;max-width:100%;border-radius:12px;background:#fff">';
       } catch (e) { foto = ''; }
     }
     var kleuren = (r.kleuren || []).slice(0, 8).map(function (k) {
@@ -147,12 +186,26 @@ function bevestigingsMail(d, b, nr) {
       return '<div style="margin:3px 0"><span style="display:inline-block;width:14px;height:14px;border-radius:50%;border:1px solid #ccc;vertical-align:-2px;background:' + hex + '"></span> ' +
         html(k.zone) + ': <b>' + html(k.naam) + '</b></div>';
     }).join('') || '<div style="margin:3px 0;color:#666">Kleuren zoals op de foto</div>';
-    return '<tr><td style="padding:12px 12px 12px 0;vertical-align:top;width:160px">' + foto + '</td>' +
+    return '<tr><td style="padding:12px 12px 12px 0;vertical-align:top;width:' + breed + 'px">' + foto + '</td>' +
       '<td style="padding:12px 0;vertical-align:top;font-size:15px">' +
       '<div style="font-size:16px"><b>' + html(Number(r.aantal) || 1) + ' × ' + html(r.naam) + '</b></div>' + kleuren +
       (r.montage ? '<div style="margin:3px 0;color:#666">Montage: ' + html(r.montage) + '</div>' : '') +
       '<div style="margin-top:6px"><b>' + html(r.prijs) + '</b></div></td></tr>';
   }).join('');
+  return { html: html_, fotos: fotos };
+}
+
+/** Maakt de mail als HTML (met foto's als inline-afbeeldingen) en als gewone tekst. */
+function bevestigingsMail(d, b, nr) {
+  var verkoper = platteTekst(b.verkoper, 40) || 'Floris';
+  var shop = platteTekst(b.shop, 60) || "Floris' 3D-shop";
+  var dagenTxt = Math.max(1, Math.min(60, Math.round(Number(b.levertijd) || 5)));
+  var regels = (b.regels || []).slice(0, 30);
+  var blauw = '#2450D8';
+
+  var tabel = productTabel(regels);
+  var htmlRegels = tabel.html;
+  var fotos = tabel.fotos;
 
   var stappen = [
     'Ik kijk je bestelling na en stuur je een berichtje als er nog een vraag is.',
@@ -214,7 +267,9 @@ function testBevestiging() {
       regels: [{ naam: 'Aansteker in pistoolvorm', aantal: 1, prijs: '€ 6,50', montage: 'Zelf monteren',
         kleuren: [{ zone: 'Body', naam: 'Cyaan', hex: '#0086D6' }, { zone: 'Trekker', naam: 'Pompoenoranje', hex: '#FF9016' }], foto: foto }] } };
   CacheService.getScriptCache().remove('mail:' + String(d.email).toLowerCase()); // proefmails niet afremmen
-  Logger.log(stuurBevestiging(d) ? 'Proefmail verstuurd naar ' + d.email : 'Niet verstuurd (zie logboek)');
+  d.telefoon = '0470 00 00 00';
+  Logger.log(stuurBevestiging(d) ? 'Proefmail klant verstuurd naar ' + d.email : 'Proefmail klant niet verstuurd (zie logboek)');
+  Logger.log(stuurVerkoper(d) ? 'Proefmail verkoper verstuurd' : 'Proefmail verkoper niet verstuurd (zie logboek)');
 }
 var PROEFFOTO_URL = 'https://raw.githubusercontent.com/christofvdp/Floris-3D-Shop/main/docs/google-sheet/proeffoto.jpg';
 
