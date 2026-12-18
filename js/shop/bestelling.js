@@ -3,7 +3,7 @@
 import { CONFIG } from '../config.js';
 import { euro, isHttpsLink } from '../lib/util.js';
 import { naarKlantenlijst } from '../lib/klantenlijst.js';
-import { S, productById, colorOn, getRecolorer, dagen } from './data.js';
+import { S, productById, colorOn, getRecolorer, dagen, sizeText } from './data.js';
 import { choicesFor, loadImage } from '../lib/recolor.js';
 import { linePrice, montageText } from './mandje.js';
 
@@ -48,6 +48,8 @@ export function orderSummary(items) {
     return {
       kleuren: colorOn(p) ? p.zones.map((z) => { const k = S.byColor[it.kleuren[z.id]]; return { zone: z.naam, naam: k?.naam || '?', hex: k?.hex || '#888888' }; }) : [],
       montageTxt: mont, prijsTxt, bambu: isHttpsLink(p.link) ? p.link.trim() : '',
+      // Afdrukinstructies voor Floris (komen enkel in zijn mail, niet in die van de klant).
+      printInfo: { afmetingen: sizeText(p), gram: p.gram || 0, printuren: p.printuren || 0, platen: p.platen || 0, opmerking: p.opmerking || '' },
       text: `${i + 1}) ${it.aantal} x ${p.naam} — ${prijsTxt}\n   ${cols}${mont ? `\n   Montage: ${mont}` : ''}${link}`,
       naam: p.naam, aantal: it.aantal, cols: cols + (mont ? ` | ${mont}` : ''), sub, montage: lp.montage, print: lp.print,
       productie: p.productieprijs > 0 ? Math.round(p.productieprijs * it.aantal * 100) / 100 : null,
@@ -122,7 +124,7 @@ export function confirmationData(lines, total, fotos = []) {
     levertijd: dagen(),
     totaal: opAanvraag ? (total ? `${euro(total)} + prijs op aanvraag` : 'prijs op aanvraag') : euro(total),
     regels: lines.map((l, i) => ({
-      naam: l.naam, aantal: l.aantal, prijs: l.prijsTxt, montage: l.montageTxt || '', link: l.bambu || '',
+      naam: l.naam, aantal: l.aantal, prijs: l.prijsTxt, montage: l.montageTxt || '', link: l.bambu || '', print: l.printInfo,
       kleuren: l.kleuren, zoalsFoto: !l.kleuren.length, foto: fotos[i] || '',
     })),
   };

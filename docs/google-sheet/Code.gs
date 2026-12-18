@@ -109,39 +109,96 @@ function stuurVerkoper(d) {
     if (!/^F\d{6}-[A-Z0-9]{3}$/.test(nr)) return false;
     var aan = VERKOPER_EMAIL || Session.getEffectiveUser().getEmail();
     if (!aan || MailApp.getRemainingDailyQuota() < 2) return false;
-    var tabel = productTabel((b.regels || []).slice(0, 30), 300);
-    var info = [['Bestelnummer', nr], ['Naam', platteTekst(d.naam, 80)], ['Gsm', platteTekst(d.telefoon, 20)],
-      ['E-mail', platteTekst(d.email, 120) || '-'], ['Opmerking', platteTekst(d.opmerking, 500) || '-'],
-      ['Tips voor de site', platteTekst(b.tips, 500) || '-']];
-    var links = (b.regels || []).slice(0, 30).map(function (r) {
-      var u = String(r.link || '').trim();
-      return /^https:\/\/\S+$/.test(u) ? '<li>' + html(r.naam) + ': <a href="' + html(u) + '">Bambu Lab-bestand</a></li>' : '';
-    }).join('');
-    var htmlMail = '<div style="font-family:Arial,Helvetica,sans-serif;color:#1f2937;max-width:600px;line-height:1.5">' +
-      '<h2 style="color:#2450D8;margin:0 0 10px">🛒 Bestelling ' + html(nr) + ': zo moet je ze printen</h2>' +
-      '<table role="presentation" cellpadding="0" cellspacing="0" style="font-size:15px">' +
-      info.map(function (x) { return '<tr><td style="padding:2px 12px 2px 0;color:#666">' + html(x[0]) + '</td><td><b>' + html(x[1]) + '</b></td></tr>'; }).join('') +
-      '</table>' +
-      '<table role="presentation" cellpadding="0" cellspacing="0" style="width:100%;border-collapse:collapse;margin-top:10px">' + tabel.html + '</table>' +
-      '<p style="font-size:16px;border-top:2px solid #e5e7eb;padding-top:10px"><b>Totaal: ' + html(b.totaal) + '</b></p>' +
-      (links ? '<h3 style="margin:16px 0 4px">Printbestanden</h3><ul>' + links + '</ul>' : '') +
-      '<p style="color:#666">Alles staat ook in de Google Sheet.</p></div>';
-    var tekstMail = info.map(function (x) { return x[0] + ': ' + x[1]; }).join('\n') + '\n\n' +
-      (b.regels || []).map(function (r) {
-        return '- ' + (Number(r.aantal) || 1) + ' x ' + platteTekst(r.naam, 80) + ': ' +
-          ((r.kleuren || []).map(function (k) { return platteTekst(k.zone, 40) + ' = ' + platteTekst(k.naam, 40); }).join(', ') || 'kleuren zoals op de foto');
-      }).join('\n');
-    MailApp.sendEmail({
+    var mail = verkopersMail(d, b, nr);
+    var opties = {
       to: aan,
-      subject: "📸 Foto's bij bestelling " + nr + ' – ' + platteTekst(d.naam, 40),
-      body: tekstMail, htmlBody: htmlMail, inlineImages: tabel.fotos,
+      subject: '🖨️ Te printen: bestelling ' + nr + ' – ' + platteTekst(d.naam, 40),
+      body: mail.tekst, htmlBody: mail.html, inlineImages: mail.fotos,
       name: platteTekst(b.shop, 60) || "Floris' 3D-shop",
-    });
+    };
+    var klantMail = String(d.email || '').trim();
+    if (/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(klantMail)) opties.replyTo = klantMail; // antwoorden gaat naar de klant
+    MailApp.sendEmail(opties);
     return true;
   } catch (err) {
     console.error('Mail aan verkoper niet verstuurd: ' + err);
     return false;
   }
+}
+
+/** De printopdracht voor Floris: per print een grote foto, kleuren per onderdeel en alle afdrukgegevens. */
+function verkopersMail(d, b, nr) {
+  var regels = (b.regels || []).slice(0, 30);
+  var fotos = {};
+  var dagenTxt = Math.max(1, Math.min(60, Math.round(Number(b.levertijd) || 5)));
+  var klaar = new Date(Date.now() + dagenTxt * 86400000);
+  var klaarTxt = Utilities.formatDate(klaar, 'Europe/Brussels', 'dd/MM/yyyy');
+  var getal = function (n, dec) { n = Number(n) || 0; return n ? String(Math.round(n * Math.pow(10, dec)) / Math.pow(10, dec)).replace('.', ',') : ''; };
+  var rijInfo = function (label, waarde) {
+    return waarde ? '<tr><td style="padding:2px 12px 2px 0;color:#666;vertical-align:top;white-space:nowrap">' + html(label) + '</td><td style="padding:2px 0">' + waarde + '</td></tr>' : '';
+  };
+
+  var blokken = regels.map(function (r, i) {
+    var pi = r.print || {};
+    var foto = '';
+    var b64 = String(r.foto || '');
+    if (b64 && b64.length < 400000 && /^[A-Za-z0-9+\/=]+$/.test(b64)) {
+      try {
+        fotos['foto' + i] = Utilities.newBlob(Utilities.base64Decode(b64), 'image/jpeg', 'print-' + (i + 1) + '.jpg');
+        foto = '<img src="cid:foto' + i + '" width="420" alt="" style="display:block;width:420px;max-width:100%;border-radius:12px;margin:8px 0">';
+      } catch (e) { foto = ''; }
+    }
+    var kleuren = (r.kleuren || []).slice(0, 8).map(function (k) {
+      var hex = /^#[0-9A-Fa-f]{6}$/.test(k.hex) ? k.hex : '#888888';
+      return '<div style="margin:2px 0"><span style="display:inline-block;width:16px;height:16px;border-radius:50%;border:1px solid #ccc;vertical-align:-3px;background:' + hex + '"></span> ' +
+        html(k.zone) + ': <b>' + html(k.naam) + '</b></div>';
+    }).join('') || '<b>Kleuren zoals op de foto</b>';
+    var link = String(r.link || '').trim();
+    var linkHtml = /^https:\/\/\S+$/.test(link)
+      ? '<a href="' + html(link) + '" style="display:inline-block;background:#2450D8;color:#fff;text-decoration:none;padding:8px 14px;border-radius:8px;font-weight:bold">Printbestand openen (Bambu Lab)</a>'
+      : '<span style="color:#b91c1c">Geen printbestand ingevuld bij deze print</span>';
+    var gegevens =
+      rijInfo('Kleuren', kleuren) +
+      rijInfo('Montage', html(r.montage)) +
+      rijInfo('Afmetingen', html(pi.afmetingen)) +
+      rijInfo('Filament', getal(pi.gram, 0) ? '± ' + getal(pi.gram, 0) + ' g per stuk' : '') +
+      rijInfo('Printtijd', getal(pi.printuren, 1) ? '± ' + getal(pi.printuren, 1) + ' u per stuk' : '') +
+      rijInfo('Platen', getal(pi.platen, 0)) +
+      rijInfo('Let op', pi.opmerking ? '<b style="color:#b91c1c">' + html(pi.opmerking) + '</b>' : '') +
+      rijInfo('Prijs', html(r.prijs));
+    return '<div style="border:2px solid #e5e7eb;border-radius:14px;padding:14px 16px;margin:14px 0">' +
+      '<div style="font-size:19px"><b>' + (i + 1) + '. ' + html(Number(r.aantal) || 1) + ' × ' + html(r.naam) + '</b></div>' + foto +
+      '<table role="presentation" cellpadding="0" cellspacing="0" style="font-size:15px;margin:6px 0 10px">' + gegevens + '</table>' + linkHtml + '</div>';
+  }).join('');
+
+  var klant =
+    rijInfo('Naam', '<b>' + html(platteTekst(d.naam, 80)) + '</b>') +
+    rijInfo('Gsm', html(platteTekst(d.telefoon, 20))) +
+    rijInfo('E-mail', html(platteTekst(d.email, 120) || '-')) +
+    rijInfo('Opmerking', html(platteTekst(d.opmerking, 500) || '-')) +
+    rijInfo('Tips voor de site', html(platteTekst(b.tips, 500)));
+
+  var htmlMail = '<div style="font-family:Arial,Helvetica,sans-serif;color:#1f2937;max-width:640px;line-height:1.5">' +
+    '<h2 style="color:#2450D8;margin:0 0 6px">🖨️ Te printen: bestelling ' + html(nr) + '</h2>' +
+    '<div style="background:#EEF4FF;border-radius:12px;padding:10px 14px;margin:10px 0">Klaar tegen: <b>' + html(klaarTxt) + '</b> (' + dagenTxt + ' dagen) &nbsp;·&nbsp; Totaal: <b>' + html(b.totaal) + '</b></div>' +
+    blokken +
+    '<h3 style="margin:18px 0 4px">Klant</h3><table role="presentation" cellpadding="0" cellspacing="0" style="font-size:15px">' + klant + '</table>' +
+    '<p style="color:#666;margin-top:16px">Antwoord je op deze mail, dan gaat dat naar de klant (als die een e-mailadres gaf). Vergeet niet in de Sheet "Effectief verkocht" aan te vinken als de bestelling doorging.</p></div>';
+
+  var tekstMail = ['TE PRINTEN: bestelling ' + nr, 'Klaar tegen: ' + klaarTxt, 'Totaal: ' + platteTekst(b.totaal, 60), '']
+    .concat(regels.map(function (r, i) {
+      var pi = r.print || {};
+      return [(i + 1) + '. ' + (Number(r.aantal) || 1) + ' x ' + platteTekst(r.naam, 80),
+        '   Kleuren: ' + ((r.kleuren || []).map(function (k) { return platteTekst(k.zone, 40) + ' = ' + platteTekst(k.naam, 40); }).join(', ') || 'zoals op de foto'),
+        r.montage ? '   Montage: ' + platteTekst(r.montage, 80) : '',
+        pi.afmetingen ? '   Afmetingen: ' + platteTekst(pi.afmetingen, 80) : '',
+        pi.opmerking ? '   Let op: ' + platteTekst(pi.opmerking, 300) : '',
+        '   Printbestand: ' + (String(r.link || '').trim() || '(geen)')].filter(String).join('\n');
+    }))
+    .concat(['', 'Klant: ' + platteTekst(d.naam, 80) + ', ' + platteTekst(d.telefoon, 20) + ', ' + (platteTekst(d.email, 120) || '-'),
+      'Opmerking: ' + (platteTekst(d.opmerking, 500) || '-')]).join('\n');
+
+  return { html: htmlMail, tekst: tekstMail, fotos: fotos };
 }
 
 // ---------- Bevestigingsmail aan de klant ----------
@@ -280,7 +337,8 @@ function testBevestiging() {
   var d = { naam: 'Test', email: Session.getActiveUser().getEmail(), bestelnr: 'F261218-TST',
     bevestiging: { shop: "Floris' 3D-shop", verkoper: 'Floris', levertijd: 5, totaal: '€ 6,50',
       regels: [{ naam: 'Aansteker in pistoolvorm', aantal: 1, prijs: '€ 6,50', montage: 'Zelf monteren',
-        kleuren: [{ zone: 'Body', naam: 'Cyaan', hex: '#0086D6' }, { zone: 'Trekker', naam: 'Pompoenoranje', hex: '#FF9016' }], foto: foto }] } };
+        kleuren: [{ zone: 'Body', naam: 'Cyaan', hex: '#0086D6' }, { zone: 'Trekker', naam: 'Pompoenoranje', hex: '#FF9016' }], foto: foto,
+        link: 'https://makerworld.com/', print: { afmetingen: '95 × 130 × 25 mm (h × b × d)', gram: 41, printuren: 2.3, platen: 2, opmerking: 'Proef: moet gemonteerd worden.' } }] } };
   CacheService.getScriptCache().remove('mail:' + String(d.email).toLowerCase()); // proefmails niet afremmen
   d.telefoon = '0470 00 00 00';
   Logger.log(stuurBevestiging(d) ? 'Proefmail klant verstuurd naar ' + d.email : 'Proefmail klant niet verstuurd (zie logboek)');
