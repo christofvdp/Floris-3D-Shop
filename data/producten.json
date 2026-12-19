@@ -414,7 +414,7 @@
       "beschrijving": "Maak kennis met Zig, een kleine gekko met een groot karakter. Zijn lijf en staart zijn beweeglijk, dus hij kronkelt en wiebelt in je hand. Wordt in één stuk geprint met alle scharnieren er al in: niets te monteren. Leuk om neer te zetten, als cadeautje of als sleutelhanger aan je tas of sleutels.",
       "formaat": "",
       "afmetingen": {},
-      "prijs": 1.5,
+      "prijs": 2,
       "productieprijs": 0.37,
       "gram": 15,
       "printuren": 1.52,
@@ -426,14 +426,9 @@
       "licentie": "Standard Digital File License (ontwerp: Flexi JIMGA). De ontwerper geeft verkooprechten enkel via een betaald lidmaatschap. Printprofiel: Lightweight Two-Color Gecko (15 g, 1u31, 2 kleuren: lijf + zwarte ogen). Er is ook een eenkleurig sleutelhangerprofiel (7 g, 36 min).",
       "opmerking": "",
       "foto": "img/producten/zig-gekko.jpg",
-      "masker": "img/producten/zig-gekko-zones.png",
+      "masker": "img/producten/zig-gekko-mxuicgj8-zones.png",
       "fotos": [
-        "img/producten/zig-gekko-extra1.jpg",
-        "img/producten/zig-gekko-extra2.jpg",
-        "img/producten/zig-gekko-extra3.jpg",
-        "img/producten/zig-gekko-extra4.jpg",
-        "img/producten/zig-gekko-extra5.jpg",
-        "img/producten/zig-gekko-extra6.jpg"
+        "img/producten/zig-gekko-extra4.jpg"
       ],
       "zones": [
         {
@@ -441,6 +436,12 @@
           "naam": "Gekko",
           "fotokleur": "zilver",
           "schaduw": 1.2
+        },
+        {
+          "id": 2,
+          "naam": "Onderdeel 2",
+          "fotokleur": "zwart",
+          "schaduw": 1
         }
       ]
     }
