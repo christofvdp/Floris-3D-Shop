@@ -490,26 +490,21 @@
         "breedte": 210,
         "diepte": 85
       },
-      "prijs": 19,
+      "prijs": 16.5,
       "productieprijs": 6.31,
       "gram": 344,
       "printuren": 7.12,
       "platen": 2,
       "montage": false,
-      "zichtbaar": false,
+      "zichtbaar": true,
       "kleurkeuze": true,
       "link": "https://makerworld.com/models/984298?appSharePlatform=copy",
       "licentie": "CC BY-NC-ND (ontwerp: Deltaprints). Ontwerper vermeldt: prints verkopen niet toegestaan zonder commerciële licentie (via Patreon). Printprofiel: standaard 0,2 mm, 10% infill (344 g, 7u07, 2 platen). Er zijn ook profielen voor A1 mini, 2 vakken en stapelbaar.",
-      "opmerking": "Theezakjes niet inbegrepen.",
+      "opmerking": "Theezakjes niet inbegrepen ;-)",
       "foto": "img/producten/thee-organizer.jpg",
       "masker": "img/producten/thee-organizer-zones.png",
       "fotos": [
-        "img/producten/thee-organizer-extra1.jpg",
-        "img/producten/thee-organizer-extra2.jpg",
-        "img/producten/thee-organizer-extra3.jpg",
-        "img/producten/thee-organizer-extra4.jpg",
-        "img/producten/thee-organizer-extra5.jpg",
-        "img/producten/thee-organizer-extra6.jpg"
+        "img/producten/thee-organizer-extra1.jpg"
       ],
       "zones": [
         {
