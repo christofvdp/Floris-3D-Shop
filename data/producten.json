@@ -531,7 +531,7 @@
       "printuren": 1.52,
       "platen": 2,
       "montage": true,
-      "zichtbaar": false,
+      "zichtbaar": true,
       "kleurkeuze": true,
       "link": "https://makerworld.com/models/3816842?appSharePlatform=copy",
       "licentie": "Standard Digital File License (ontwerp: Cuore a Strati). Printprofiel: standaard 2 platen, 0,2 mm (43 g, 1u31): plaat 1 doosje + deksel, plaat 2 strik. Er is ook een profiel met 1 plaat (AMS, 1u25). Montage: strik met 4 puntjes lijm op het deksel.",
@@ -539,9 +539,7 @@
       "foto": "img/producten/cadeaudoosje.jpg",
       "masker": "img/producten/cadeaudoosje-zones.png",
       "fotos": [
-        "img/producten/cadeaudoosje-extra1.jpg",
-        "img/producten/cadeaudoosje-extra2.jpg",
-        "img/producten/cadeaudoosje-extra3.jpg"
+        "img/producten/cadeaudoosje-extra1.jpg"
       ],
       "zones": [
         {
