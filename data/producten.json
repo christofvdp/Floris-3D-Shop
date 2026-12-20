@@ -514,6 +514,49 @@
           "schaduw": 1
         }
       ]
+    },
+    {
+      "id": "cadeaudoosje",
+      "naam": "Cadeaudoosje met strik",
+      "beschrijving": "Een klein cadeaudoosje met een strik erop, net groot genoeg voor een cadeaukaart of een opgevouwen briefje. Het deksel schuift open en klikt zachtjes dicht. Leuk om geld of een bon op een feestelijke manier te geven.",
+      "formaat": "",
+      "afmetingen": {
+        "hoogte": 12,
+        "breedte": 68.7,
+        "diepte": 98.7
+      },
+      "prijs": 4,
+      "productieprijs": 1.29,
+      "gram": 43,
+      "printuren": 1.52,
+      "platen": 2,
+      "montage": true,
+      "zichtbaar": false,
+      "kleurkeuze": true,
+      "link": "https://makerworld.com/models/3816842?appSharePlatform=copy",
+      "licentie": "Standard Digital File License (ontwerp: Cuore a Strati). Printprofiel: standaard 2 platen, 0,2 mm (43 g, 1u31): plaat 1 doosje + deksel, plaat 2 strik. Er is ook een profiel met 1 plaat (AMS, 1u25). Montage: strik met 4 puntjes lijm op het deksel.",
+      "opmerking": "Cadeaukaart of geld niet inbegrepen ;-)",
+      "foto": "img/producten/cadeaudoosje.jpg",
+      "masker": "img/producten/cadeaudoosje-zones.png",
+      "fotos": [
+        "img/producten/cadeaudoosje-extra1.jpg",
+        "img/producten/cadeaudoosje-extra2.jpg",
+        "img/producten/cadeaudoosje-extra3.jpg"
+      ],
+      "zones": [
+        {
+          "id": 1,
+          "naam": "Doosje",
+          "fotokleur": "jadewit",
+          "schaduw": 1.5
+        },
+        {
+          "id": 2,
+          "naam": "Strik",
+          "fotokleur": "goud",
+          "schaduw": 1
+        }
+      ]
     }
   ]
 }
