@@ -448,18 +448,20 @@
     {
       "id": "maria-beeldje",
       "naam": "Biddende Maria",
-      "beschrijving": "Een sereen, minimalistisch beeldje van de biddende Maria, met gevouwen handen en een sierlijk golvende mantel. Ongeveer 12 cm hoog en in één stuk geprint, dus niets te monteren. Mooi in een effen kleur, zoals wit of goud, als decoratie of als geschenk.",
+      "beschrijving": "Een sereen, minimalistisch beeldje van de biddende Maria, met gevouwen handen en een sierlijk golvende mantel. 17 cm hoog en in één stuk geprint, dus niets te monteren. Mooi in een effen kleur, zoals wit of goud, als decoratie of als geschenk. Ideaal voor een oma of opa? ",
       "formaat": "",
       "afmetingen": {
-        "hoogte": 120
+        "hoogte": 170,
+        "diepte": 50,
+        "breedte": 80
       },
-      "prijs": 2,
+      "prijs": 3.75,
       "productieprijs": 0.61,
       "gram": 32,
       "printuren": 1.44,
       "platen": 1,
       "montage": false,
-      "zichtbaar": false,
+      "zichtbaar": true,
       "kleurkeuze": true,
       "link": "https://makerworld.com/models/2897693?appSharePlatform=copy",
       "licentie": "Standard Digital File License (ontwerp: Q_Craft). Printprofiel: H=120mm (32 g, 1u26, 1 plaat). Er is ook een fijner 120 mm-profiel (41 g, 2u08) en een 180 mm-versie (95 g, 2u34). Ontwerper raadt af om groter te schalen; beste resultaat met mat, marmer- of steeneffect of wit.",
@@ -467,7 +469,6 @@
       "foto": "img/producten/maria-beeldje.jpg",
       "masker": "img/producten/maria-beeldje-f8d4a208-zones.png",
       "fotos": [
-        "img/producten/maria-beeldje-extra1.jpg",
         "img/producten/maria-beeldje-extra2.jpg"
       ],
       "zones": [
