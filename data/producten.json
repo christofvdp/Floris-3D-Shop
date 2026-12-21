@@ -587,6 +587,52 @@
           "schaduw": 1
         }
       ]
+    },
+    {
+      "id": "volleybal",
+      "naam": "Mini-volleybal",
+      "beschrijving": "Een kleine volleybal (schaal 1:5) die je als een puzzel in elkaar klikt. De bal bestaat uit 18 losse panelen die samen een mooi gladde bol vormen. Kies zelf drie kleuren, bijvoorbeeld die van je eigen ploeg. Leuk voor op je bureau of als cadeautje voor een volleyballer.",
+      "formaat": "",
+      "afmetingen": {},
+      "prijs": 4.5,
+      "productieprijs": 1.48,
+      "gram": 25,
+      "printuren": 1.12,
+      "platen": 3,
+      "montage": true,
+      "zichtbaar": false,
+      "kleurkeuze": true,
+      "link": "https://makerworld.com/nl/models/2552421-multi-color-volleyball-no-ams-required?from=search#profileId-2811259",
+      "licentie": "Standard Digital File License (ontwerp: ARCHIGAMI). Printprofiel: \"Volleybal - GEEN AMS\" (id 2811259). Eén bal = 6 middenpanelen + 12 zijpanelen: plaat \"6 Mid Panels\" (11 g, 27 min), plaat \"8 Side Panels\" (9 g, 25 min) en plaat \"4 Side Panels\" (5 g, 16 min); de andere platen van het profiel niet printen. Met AMS kan dezelfde bal op 1 plaat (profiel \"Volleybal - AMS\", Pattern 2: 25 g, 57 min). Montage: panelen in elkaar klikken, pas op het einde stevig aandrukken; geen lijm nodig, een beetje lijm binnenin maakt hem steviger.",
+      "opmerking": "Dit is een miniatuur, geen bal om mee te spelen. De sleutelhanger op de foto is niet inbegrepen.",
+      "foto": "img/producten/volleybal.jpg",
+      "masker": "img/producten/volleybal-zones.png",
+      "fotos": [
+        "img/producten/volleybal-extra1.jpg",
+        "img/producten/volleybal-extra2.jpg",
+        "img/producten/volleybal-extra3.jpg",
+        "img/producten/volleybal-extra4.jpg"
+      ],
+      "zones": [
+        {
+          "id": 1,
+          "naam": "Middenpanelen (6)",
+          "fotokleur": "goud",
+          "schaduw": 1
+        },
+        {
+          "id": 2,
+          "naam": "Zijpanelen (8)",
+          "fotokleur": "cyaan",
+          "schaduw": 1
+        },
+        {
+          "id": 3,
+          "naam": "Zijpanelen (4)",
+          "fotokleur": "jadewit",
+          "schaduw": 1
+        }
+      ]
     }
   ]
 }
