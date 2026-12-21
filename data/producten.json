@@ -555,6 +555,42 @@
           "schaduw": 1
         }
       ]
+    },
+    {
+      "id": "sodastream-flessenstation",
+      "naam": "Droogrek voor 3 SodaStream-flessen",
+      "beschrijving": "Een stevig rek waarin drie SodaStream-flessen ondersteboven kunnen uitdruppelen en drogen. Elke fles klikt vast met een draaisluiting, en ook de drie doppen krijgen elk hun eigen plekje. Door de zeshoekige openingen kan alles goed opdrogen. Zo staat alles netjes samen op het aanrecht.",
+      "formaat": "",
+      "afmetingen": {},
+      "prijs": 13.5,
+      "productieprijs": 4.46,
+      "gram": 241,
+      "printuren": 8.87,
+      "platen": 1,
+      "montage": false,
+      "zichtbaar": false,
+      "kleurkeuze": true,
+      "link": "https://makerworld.com/models/1490503?appSharePlatform=copy",
+      "licentie": "Standard Digital File License (ontwerp: jac0b.jpg). Printprofiel: standaard 0,2 mm, 2 wanden, 15% infill, 1 plaat (241 g, 8u52). Er is ook een profiel zonder speling in de dop, met makkelijker te verwijderen support (257 g, 9u37). Ontwerper raadt aan het 3MF-bestand te printen: manuele support die wat lastig te verwijderen is, maar filament bespaart. Er is een holle kamer met dopje: wie het rek zwaarder wil, kan die vullen met zand en het dopje vastlijmen.",
+      "opmerking": "SodaStream-flessen niet inbegrepen.",
+      "foto": "img/producten/sodastream-flessenstation.jpg",
+      "masker": "img/producten/sodastream-flessenstation-zones.png",
+      "fotos": [
+        "img/producten/sodastream-flessenstation-extra1.jpg",
+        "img/producten/sodastream-flessenstation-extra2.jpg",
+        "img/producten/sodastream-flessenstation-extra3.jpg",
+        "img/producten/sodastream-flessenstation-extra4.jpg",
+        "img/producten/sodastream-flessenstation-extra5.jpg",
+        "img/producten/sodastream-flessenstation-extra6.jpg"
+      ],
+      "zones": [
+        {
+          "id": 1,
+          "naam": "Rek",
+          "fotokleur": "zilver",
+          "schaduw": 1
+        }
+      ]
     }
   ]
 }
