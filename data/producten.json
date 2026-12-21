@@ -632,6 +632,58 @@
           "schaduw": 1
         }
       ]
+    },
+    {
+      "id": "peer-sleutelhanger",
+      "naam": "Peer-sleutelhanger",
+      "beschrijving": "Een vrolijk peertje met een lachend gezichtje, een blaadje op zijn hoofd en een drinkpakje in zijn handen. Hij is ongeveer 4 cm hoog en heeft bovenaan een oogje, zodat je hem aan je sleutels of boekentas kunt hangen. Kies zelf een kleur voor de peer, het blaadje, het gezicht en het drinkpakje.",
+      "formaat": "",
+      "afmetingen": {
+        "hoogte": 40
+      },
+      "prijs": 0.5,
+      "productieprijs": 0.16,
+      "gram": 6,
+      "printuren": 0.68,
+      "platen": 1,
+      "montage": true,
+      "zichtbaar": false,
+      "kleurkeuze": true,
+      "link": "https://makerworld.com/nl/models/2739055-pear-keychain-pendant-no-ams?from=search#profileId-3037039",
+      "licentie": "Standard Digital File License (ontwerp: neilvfx). Printprofiel: \"Gladde Peer Sleutelhanger\" (id 3037039), 0,16 mm laag, 2 wanden, 10% infill, 1 plaat (6 g, 41 min in één kleur). Alle onderdelen (peer, blaadje, gezicht, drinkpakje) staan samen op die plaat; in meerdere kleuren komt er tijd en filament bij, of print per kleur apart. Montage: onderdelen in elkaar steken.",
+      "opmerking": "Bevat kleine onderdelen: niet geschikt voor kinderen jonger dan 3 jaar. Sleutelring niet inbegrepen.",
+      "foto": "img/producten/peer-sleutelhanger.jpg",
+      "masker": "img/producten/peer-sleutelhanger-zones.png",
+      "fotos": [
+        "img/producten/peer-sleutelhanger-extra1.jpg",
+        "img/producten/peer-sleutelhanger-extra2.jpg"
+      ],
+      "zones": [
+        {
+          "id": 1,
+          "naam": "Peer",
+          "fotokleur": "mintgroen",
+          "schaduw": 1
+        },
+        {
+          "id": 2,
+          "naam": "Blaadje",
+          "fotokleur": "bamboegroen",
+          "schaduw": 1
+        },
+        {
+          "id": 3,
+          "naam": "Gezicht",
+          "fotokleur": "goud",
+          "schaduw": 1
+        },
+        {
+          "id": 4,
+          "naam": "Drinkpakje",
+          "fotokleur": "pompoenoranje",
+          "schaduw": 1
+        }
+      ]
     }
   ]
 }
