@@ -562,7 +562,7 @@
       "beschrijving": "Een stevig rek waarin drie SodaStream-flessen ondersteboven kunnen uitdruppelen en drogen. Elke fles klikt vast met een draaisluiting, en ook de drie doppen krijgen elk hun eigen plekje. Door de zeshoekige openingen kan alles goed opdrogen. Zo staat alles netjes samen op het aanrecht.",
       "formaat": "",
       "afmetingen": {},
-      "prijs": 13.5,
+      "prijs": 15,
       "productieprijs": 4.46,
       "gram": 241,
       "printuren": 8.87,
@@ -576,12 +576,8 @@
       "foto": "img/producten/sodastream-flessenstation.jpg",
       "masker": "img/producten/sodastream-flessenstation-zones.png",
       "fotos": [
-        "img/producten/sodastream-flessenstation-extra1.jpg",
         "img/producten/sodastream-flessenstation-extra2.jpg",
-        "img/producten/sodastream-flessenstation-extra3.jpg",
-        "img/producten/sodastream-flessenstation-extra4.jpg",
-        "img/producten/sodastream-flessenstation-extra5.jpg",
-        "img/producten/sodastream-flessenstation-extra6.jpg"
+        "img/producten/sodastream-flessenstation-extra3.jpg"
       ],
       "zones": [
         {
