@@ -683,6 +683,44 @@
           "schaduw": 1
         }
       ]
+    },
+    {
+      "id": "basketbal-naamhanger",
+      "naam": "Basketbal-naamhanger",
+      "beschrijving": "Een stoere sleutelhanger voor echte basketbalfans, met een basketbal en jouw eigen naam in reliëf. Leuk aan je sporttas, boekentas of sleutels, of als cadeautje voor een ploegmaat. Kies zelf een kleur voor de achterkant en een kleur voor de bal en de naam.",
+      "formaat": "",
+      "afmetingen": {},
+      "prijs": 1,
+      "productieprijs": 0.25,
+      "gram": 12,
+      "printuren": 0.71,
+      "platen": 1,
+      "montage": false,
+      "zichtbaar": false,
+      "kleurkeuze": true,
+      "link": "https://makerworld.com/nl/models/3112887-personalised-basketball-name-keyring-tag?from=search#profileId-3510400",
+      "licentie": "Standard Digital File License (ontwerp: Jades Print House). Printprofiel: \"0.18mm layer, 2 walls, 15% infill\" (id 3510400), PLA in twee kleuren. Het profiel heeft 2 platen: \"Example\" met de naam Nathan (12 g, 43 min) en \"Blank Version\" zonder naam (10 g, 36 min). Je hebt er maar één nodig: gram, printtijd en prijs zijn die van de plaat met naam. Zet de naam van de koper zelf op de lege versie in Bambu Studio.",
+      "opmerking": "Schrijf bij het afrekenen in het vakje \"Opmerking\" welke naam erop moet. \"Nathan\" op de foto is een voorbeeld. Sleutelring niet inbegrepen.",
+      "foto": "img/producten/basketbal-naamhanger.jpg",
+      "masker": "img/producten/basketbal-naamhanger-zones.png",
+      "fotos": [
+        "img/producten/basketbal-naamhanger-extra1.jpg",
+        "img/producten/basketbal-naamhanger-extra2.jpg"
+      ],
+      "zones": [
+        {
+          "id": 1,
+          "naam": "Basketbal en naam",
+          "fotokleur": "pompoenoranje",
+          "schaduw": 1
+        },
+        {
+          "id": 2,
+          "naam": "Achterkant",
+          "fotokleur": "zwart",
+          "schaduw": 1
+        }
+      ]
     }
   ]
 }
