@@ -758,6 +758,39 @@
           "schaduw": 1
         }
       ]
+    },
+    {
+      "id": "zittende-bloempot",
+      "naam": "Zittend bloempotje",
+      "beschrijving": "Een vrolijk bloempotje met een lachend gezichtje, armpjes en beweegbare beentjes. Het zit gezellig op je bureau of vensterbank, of laat zijn beentjes over een randje bengelen. Leuk voor een klein plantje of vetplantje, of als cadeautje. Kies zelf de kleur.",
+      "formaat": "",
+      "afmetingen": {},
+      "prijs": 4.5,
+      "productieprijs": 1.44,
+      "gram": 78,
+      "printuren": 2.77,
+      "platen": 1,
+      "montage": false,
+      "zichtbaar": false,
+      "kleurkeuze": true,
+      "link": "https://makerworld.com/models/2635568?appSharePlatform=copy",
+      "licentie": "Standard Digital File License (ontwerp: FlowDesigned). De ontwerper vraagt een abonnement om geprinte exemplaren te verkopen: https://www.patreon.com/cw/Nieuchronny. Printprofiel: \"0.2mm layer, 2 walls, 9% infill\" (id 3831005), 1 plaat (78 g, 2u46), PLA, alles in één stuk geprint.",
+      "opmerking": "Plantje niet inbegrepen. Zet je plantje best in een binnenpotje: er zit geen gaatje onderaan.",
+      "foto": "img/producten/zittende-bloempot.jpg",
+      "masker": "img/producten/zittende-bloempot-zones.png",
+      "fotos": [
+        "img/producten/zittende-bloempot-extra1.jpg",
+        "img/producten/zittende-bloempot-extra2.jpg",
+        "img/producten/zittende-bloempot-extra3.jpg"
+      ],
+      "zones": [
+        {
+          "id": 1,
+          "naam": "Bloempotje",
+          "fotokleur": "zilver",
+          "schaduw": 1.2
+        }
+      ]
     }
   ]
 }
