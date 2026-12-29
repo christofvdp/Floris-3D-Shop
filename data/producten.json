@@ -733,7 +733,7 @@
       "printuren": 3.5,
       "platen": 2,
       "montage": false,
-      "zichtbaar": false,
+      "zichtbaar": true,
       "kleurkeuze": true,
       "link": "https://makerworld.com/nl/models/2339808-oral-b-io-dual-toothbrush-holder-w-drainage?appSharePlatform=whatsapp#profileId-2557578",
       "licentie": "MakerWorld Exclusive License (ontwerp: Billy_maker). Printprofiel: \"0.2mm layer, 3 walls, 15% infill\" (id 2557578), 2 platen: houder (80 g, 2u52) en deksel (16 g, 38 min).",
