@@ -19,7 +19,7 @@
       "naam": "Brons",
       "hex": "#847D48",
       "type": "mat",
-      "voorraad": true
+      "voorraad": false
     },
     {
       "id": "indigopaars",
